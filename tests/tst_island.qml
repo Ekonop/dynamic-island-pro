@@ -186,6 +186,19 @@ Item {
             island.refreshGlance()
             compare(findChild(island, "glanceTime").text, "16:35")
             compare(findChild(island, "glanceWeather").text, "32°")
+
+            island.glanceClockFormat = "12h"
+            island.refreshGlance()
+            compare(findChild(island, "glanceTime").text, "4:35 PM")
+
+            island.glanceClockFormat = "12h-no-ampm"
+            island.refreshGlance()
+            compare(findChild(island, "glanceTime").text, "4:35")
+
+            island.glanceClockFormat = "24h"
+            island.glanceShowSeconds = true
+            island.refreshGlance()
+            compare(findChild(island, "glanceTime").text, "16:35:00")
         }
 
         function test_idle_shows_pending_updates() {

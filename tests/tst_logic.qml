@@ -242,6 +242,12 @@ TestCase {
 
         const clock = g({})
         compare(clock.time, "16:35")
+        compare(g({ clockFormat: "12h" }).time, "4:35 PM")
+        compare(g({ clockFormat: "12h-no-ampm" }).time, "4:35")
+        compare(g({ clockFormat: "24h", showSeconds: true }).time, "16:35:00")
+        compare(g({ clockFormat: "12h", showSeconds: true }).time, "4:35:00 PM")
+        compare(g({ clockFormat: "12h-no-ampm", showSeconds: true }).time, "4:35:00")
+        compare(g({ clockFormat: "inherit", panelClockFormat: "12h" }).time, "4:35 PM")
         compare(clock.showTime, true)
         compare(clock.showWeather, true)
         compare(clock.showBattery, true)

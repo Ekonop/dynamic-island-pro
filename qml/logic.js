@@ -406,12 +406,18 @@ function idleGlance(o) {
     const mins = String(o.now.getMinutes()).padStart(2, "0")
     const secs = String(o.now.getSeconds()).padStart(2, "0")
     let timeStr = ""
-    if (o.clockFormat === "12h") {
+    const fmt = o.clockFormat === "inherit" ? (o.panelClockFormat || "24h") : (o.clockFormat || "24h")
+    if (fmt === "12h") {
         const h12 = hours % 12 || 12
         timeStr = h12 + ":" + mins
         if (o.showSeconds)
             timeStr += ":" + secs
         timeStr += (hours >= 12 ? " PM" : " AM")
+    } else if (fmt === "12h-no-ampm") {
+        const h12 = hours % 12 || 12
+        timeStr = h12 + ":" + mins
+        if (o.showSeconds)
+            timeStr += ":" + secs
     } else {
         timeStr = String(hours).padStart(2, "0") + ":" + mins
         if (o.showSeconds)

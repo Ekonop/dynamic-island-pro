@@ -665,6 +665,32 @@ QQC.ApplicationWindow {
                         checked: win.prefs.idle.time
                         onToggled: win.prefs.idle.time = checked
                     }
+                    QQC.ComboBox {
+                        visible: win.prefs.idle.mode === "glances" && win.prefs.idle.time
+                        Kirigami.FormData.label: "Glance time format:"
+                        model: [
+                            { label: "24-Hour (14:05)", value: "24h" },
+                            { label: "12-Hour with AM/PM (2:05 PM)", value: "12h" },
+                            { label: "12-Hour compact (2:05)", value: "12h-no-ampm" },
+                            { label: "Match open panel format", value: "inherit" }
+                        ]
+                        textRole: "label"
+                        valueRole: "value"
+                        currentIndex: {
+                            const val = win.prefs.idle.clockFormat
+                            if (val === "12h") return 1
+                            if (val === "12h-no-ampm") return 2
+                            if (val === "inherit") return 3
+                            return 0
+                        }
+                        onActivated: index => win.prefs.idle.clockFormat = model[index].value
+                    }
+                    QQC.CheckBox {
+                        visible: win.prefs.idle.mode === "glances" && win.prefs.idle.time
+                        text: "Display seconds in glance (:ss)"
+                        checked: win.prefs.idle.showSeconds
+                        onToggled: win.prefs.idle.showSeconds = checked
+                    }
                     QQC.CheckBox {
                         visible: win.prefs.idle.mode === "glances"
                         text: "Weather"

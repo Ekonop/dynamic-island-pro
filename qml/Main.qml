@@ -388,6 +388,8 @@ Window {
         panelDate: prefs.panel.date
         clockFormat: prefs.panel.clockFormat
         showSeconds: prefs.panel.showSeconds
+        glanceClockFormat: prefs.idle.clockFormat
+        glanceShowSeconds: prefs.idle.showSeconds
         battery: SystemStatus.battery
         charging: SystemStatus.charging
         batteryState: SystemStatus.batteryState

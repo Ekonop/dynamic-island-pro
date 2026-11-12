@@ -97,6 +97,10 @@ Item {
     property bool panelDate: true
     property string clockFormat: "24h"
     property bool showSeconds: false
+    property string glanceClockFormat: "24h"
+    property bool glanceShowSeconds: false
+    onGlanceClockFormatChanged: refreshGlance()
+    onGlanceShowSecondsChanged: refreshGlance()
     property var now: () => new Date()
     property int battery: -1
     property bool charging: false
@@ -126,7 +130,10 @@ Item {
             now: now(), show: glances, event: next.length ? next[0] : null,
             battery: battery, charging: charging,
             temperature: weather ? weather.temperature : NaN, updates: updates, devices: btDevices,
-            todo: todos && todos.nextOpen && todos.nextOpen.id ? todos.nextOpen : null
+            todo: todos && todos.nextOpen && todos.nextOpen.id ? todos.nextOpen : null,
+            clockFormat: glanceClockFormat,
+            panelClockFormat: clockFormat,
+            showSeconds: glanceShowSeconds
         })
     }
     function refreshGlance() { glanceTick++ }
@@ -266,8 +273,9 @@ Item {
                     : glance.kind === "event" ? Math.max(idleWidth, glance.link ? 290 : 230)
                     : glance.kind === "todo" ? Math.max(idleWidth, 250)
                     : glance.kind === "deviceLow" ? Math.max(idleWidth, 230)
-                    : glance.kind === "clock" && glance.showBattery && glance.showTime && glance.showWeather ? Math.max(idleWidth, 200) + (glance.updates > 0 ? 44 : 0)
-                    : glance.kind === "clock" && glance.updates > 0 ? idleWidth + 44
+                    : glance.kind === "clock" && glance.showBattery && glance.showTime && glance.showWeather ? Math.max(idleWidth, 200, (glanceRow ? glanceRow.implicitWidth + 48 : 200)) + (glance.updates > 0 ? 44 : 0)
+                    : glance.kind === "clock" && glance.updates > 0 ? Math.max(idleWidth + 44, (glanceRow ? glanceRow.implicitWidth + 44 : idleWidth + 44))
+                    : glance.kind === "clock" ? Math.max(idleWidth, (glanceRow ? glanceRow.implicitWidth + 36 : idleWidth))
                     : idleWidth) + indicatorWidth + historyChipWidth, h: barHeight, r: cornerRadius },
         compact: { w: compactWidth + indicatorWidth, h: barHeight, r: cornerRadius },
         peek: activity === "jobs" ? { w: 360, h: 22 + jobRows * 42, r: 20 } : { w: 330, h: 60, r: 20 },
@@ -313,9 +321,9 @@ Item {
 
     HoverHandler { id: hover }
 
-    // Keeps the clock and "in N min" current; cheap enough not to align to the minute.
+    // Keeps the clock and "in N min" current; ticks every second when seconds are shown.
     Timer {
-        interval: 15000
+        interval: (island.glanceShowSeconds || (island.glanceClockFormat === "inherit" && island.showSeconds)) ? 1000 : 15000
         repeat: true
         running: island.mode === "idle" && island.idleMode === "glances"
         onTriggered: island.refreshGlance()
@@ -500,6 +508,7 @@ Item {
         shown: island.mode === "idle" && island.idleMode !== "nothing"
 
         Row {
+            id: glanceRow
             objectName: "glanceRow"
             visible: island.idleMode === "glances" && island.glance.kind !== "none"
             anchors.centerIn: parent
