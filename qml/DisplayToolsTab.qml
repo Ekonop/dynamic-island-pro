@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Controls as QQC
 import org.kde.kirigami as Kirigami
 import Island
@@ -47,7 +48,7 @@ Item {
                             font.weight: Font.DemiBold
                             font.pixelSize: 13
                         }
-                        Item { Layout.fillWidth: true; width: 10 }
+                        Item { width: 4 }
                         Text {
                             anchors.right: parent.right
                             text: disp.brightness + "%"
@@ -109,7 +110,7 @@ Item {
                             font.weight: Font.DemiBold
                             font.pixelSize: 13
                         }
-                        Item { Layout.fillWidth: true; width: 10 }
+                        Item { width: 4 }
                         Rectangle {
                             anchors.right: parent.right
                             width: 50

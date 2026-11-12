@@ -43,7 +43,7 @@ Item {
                         font.weight: Font.DemiBold
                         font.pixelSize: 12
                     }
-                    Item { Layout.fillWidth: true; width: 10 }
+                    Item { width: 4 }
                     Text {
                         anchors.right: parent.right
                         text: "e.g. 1024 * 768, 0x2A, 50 km in miles, 42 in bin"
@@ -111,7 +111,7 @@ Item {
                         font.weight: Font.DemiBold
                         font.pixelSize: 12
                     }
-                    Item { Layout.fillWidth: true; width: 10 }
+                    Item { width: 4 }
                     Text {
                         anchors.right: parent.right
                         text: "Clear"

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Controls as QQC
 import org.kde.kirigami as Kirigami
 import Island
@@ -48,7 +49,7 @@ Item {
                             font.weight: Font.DemiBold
                             font.pixelSize: 13
                         }
-                        Item { Layout.fillWidth: true; width: 10 }
+                        Item { width: 4 }
                         Text {
                             anchors.right: parent.right
                             text: mon.cpuTemp > 0 ? mon.cpuTemp + "°C" : (mon.cpuFreqMHz + " MHz")
@@ -109,7 +110,7 @@ Item {
                             font.weight: Font.DemiBold
                             font.pixelSize: 13
                         }
-                        Item { Layout.fillWidth: true; width: 10 }
+                        Item { width: 4 }
                         Text {
                             anchors.right: parent.right
                             text: mon.gpuVramTotalMB > 0 ? (mon.gpuVramUsedMB + "M") : "Active"
@@ -161,7 +162,7 @@ Item {
                             font.weight: Font.DemiBold
                             font.pixelSize: 13
                         }
-                        Item { Layout.fillWidth: true; width: 10 }
+                        Item { width: 4 }
                         Text {
                             anchors.right: parent.right
                             text: mon.ramUsedGB + " / " + mon.ramTotalGB + "G"

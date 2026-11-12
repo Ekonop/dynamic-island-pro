@@ -135,7 +135,7 @@ Item {
                             font.weight: Font.DemiBold
                             font.pixelSize: 12
                         }
-                        Item { Layout.fillWidth: true; width: 10 }
+                        Item { width: 4 }
                         Rectangle {
                             anchors.right: parent.right
                             width: 50

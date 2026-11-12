@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Controls as QQC
 import org.kde.kirigami as Kirigami
 import Island
