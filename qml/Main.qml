@@ -28,6 +28,16 @@ Window {
         traceStep("first frame drawn")
     }
 
+    function toggleIsland() {
+        if (island) island.toggleFromKeyboard()
+    }
+    function openIsland() {
+        if (island) {
+            island.hiddenByUser = false
+            island.open = true
+        }
+    }
+
     function updateInputRegion() {
         InputRegion.set(root, island.inputRect)
         updateBlur()
