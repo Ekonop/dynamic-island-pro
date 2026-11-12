@@ -19,10 +19,37 @@ HardwareMonitor::HardwareMonitor(QObject *parent)
     m_prevDiskTime = m_prevNetTime;
 
     connect(&m_timer, &QTimer::timeout, this, &HardwareMonitor::refresh);
-    m_timer.start(1000); // 1-second live telemetry updates
+    m_timer.start(5000); // 5-second default idle rate (drops CPU wakeups)
 
     refresh();
     readPowerProfile();
+}
+
+void HardwareMonitor::setActiveMode(bool active)
+{
+    if (m_activeMode == active) return;
+    m_activeMode = active;
+    m_timer.setInterval(m_activeMode ? 1000 : 5000);
+    Q_EMIT activeModeChanged();
+    if (m_activeMode) {
+        refresh();
+    }
+}
+
+void HardwareMonitor::setKeepAwake(bool on)
+{
+    if (m_keepAwake == on) return;
+    m_keepAwake = on;
+    Q_EMIT keepAwakeChanged();
+
+    if (on) {
+        m_powerProfile = QStringLiteral("keep-awake");
+        Q_EMIT powerProfileChanged();
+        QProcess::startDetached(QStringLiteral("keep-awake-mode"), {QStringLiteral("on")});
+    } else {
+        readPowerProfile();
+        QProcess::startDetached(QStringLiteral("keep-awake-mode"), {QStringLiteral("off")});
+    }
 }
 
 void HardwareMonitor::refresh()
@@ -205,6 +232,17 @@ void HardwareMonitor::updateGpu()
         if (card.contains(u"-"_s)) continue; // ignore connectors like card0-DP-1
 
         const QString devPath = drmDir.filePath(card) + u"/device"_s;
+        
+        // Prevent waking sleeping discrete GPU (D3cold power state)
+        QFile powerStateFile(devPath + u"/power/runtime_status"_s);
+        if (powerStateFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            QString status = powerStateFile.readAll().trimmed();
+            if (status == u"suspended"_s) {
+                m_gpuUsage = 0;
+                continue;
+            }
+        }
+
         QFile busyFile(devPath + u"/gpu_busy_percent"_s);
         if (busyFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
             m_gpuUsage = busyFile.readAll().trimmed().toDouble();
@@ -370,6 +408,14 @@ void HardwareMonitor::readPowerProfile()
 
 void HardwareMonitor::setPowerProfile(const QString &profile)
 {
+    if (profile == u"keep-awake"_s) {
+        setKeepAwake(true);
+        return;
+    }
+    if (m_keepAwake) {
+        setKeepAwake(false);
+    }
+
     QDBusInterface pds(QStringLiteral("net.hadess.PowerProfiles"),
                        QStringLiteral("/net/hadess/PowerProfiles"),
                        QStringLiteral("org.freedesktop.DBus.Properties"),

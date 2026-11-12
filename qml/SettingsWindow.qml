@@ -105,6 +105,7 @@ QQC.ApplicationWindow {
             { label: "Weather", icon: "weather-few-clouds" },
             { label: "Quick buttons", icon: "view-grid" },
             { label: "Quick links", icon: "link" },
+            { label: "Pro Tools", icon: "utilities-system-monitor" },
             { label: "General", icon: "preferences-system" }
     ]
 
@@ -975,6 +976,135 @@ QQC.ApplicationWindow {
                     }
                     QQC.Label {
                         text: "They open from the island: ⋯ → Quick links."
+                        opacity: 0.7
+                        font: Kirigami.Theme.smallFont
+                    }
+                }
+            }
+            Page {
+                title: "Pro Tools"
+                Kirigami.FormLayout {
+                    Layout.fillWidth: true
+
+                    Kirigami.Heading {
+                        text: "Hardware HUD & Power"
+                        level: 3
+                    }
+
+                    QQC.ComboBox {
+                        Kirigami.FormData.label: "Default Power Profile:"
+                        model: ["performance", "balanced", "power-saver", "keep-awake"]
+                        currentIndex: {
+                            if (typeof HardwareMonitor !== "undefined") {
+                                const idx = model.indexOf(HardwareMonitor.powerProfile)
+                                return idx >= 0 ? idx : 1
+                            }
+                            return 1
+                        }
+                        onActivated: index => {
+                            if (typeof HardwareMonitor !== "undefined") {
+                                HardwareMonitor.setPowerProfile(model[index])
+                            }
+                        }
+                    }
+
+                    QQC.Label {
+                        text: "Selecting 'keep-awake' prevents screen sleep and idle sleep hooks."
+                        opacity: 0.7
+                        font: Kirigami.Theme.smallFont
+                    }
+
+                    Kirigami.Heading {
+                        text: "Pomodoro Timer"
+                        level: 3
+                    }
+
+                    RowLayout {
+                        Kirigami.FormData.label: "Work duration:"
+                        QQC.SpinBox {
+                            from: 1; to: 120; value: typeof PomodoroTimer !== "undefined" ? PomodoroTimer.workMinutes : 25
+                            onValueModified: if (typeof PomodoroTimer !== "undefined") PomodoroTimer.setDurations(value, 5, 15)
+                        }
+                        QQC.Label { text: "minutes" }
+                    }
+
+                    RowLayout {
+                        Kirigami.FormData.label: "Short break:"
+                        QQC.SpinBox {
+                            from: 1; to: 60; value: typeof PomodoroTimer !== "undefined" ? PomodoroTimer.shortBreakMinutes : 5
+                            onValueModified: if (typeof PomodoroTimer !== "undefined") PomodoroTimer.setDurations(25, value, 15)
+                        }
+                        QQC.Label { text: "minutes" }
+                    }
+
+                    Kirigami.Heading {
+                        text: "Display & Screen"
+                        level: 3
+                    }
+
+                    QQC.Switch {
+                        Kirigami.FormData.label: "KWin Night Light:"
+                        checked: typeof DisplayControl !== "undefined" ? DisplayControl.nightLightRunning : false
+                        onToggled: if (typeof DisplayControl !== "undefined") DisplayControl.toggleNightLight()
+                    }
+
+                    SliderRow {
+                        Kirigami.FormData.label: "Color temperature:"
+                        enabled: typeof DisplayControl !== "undefined" && DisplayControl.nightLightRunning
+                        from: 2500; to: 6500; suffix: " K"
+                        value: typeof DisplayControl !== "undefined" ? DisplayControl.nightLightTemperature : 4500
+                        onMoved: v => {
+                            if (typeof DisplayControl !== "undefined") {
+                                DisplayControl.setNightLightTemperature(v)
+                            }
+                        }
+                    }
+
+                    Kirigami.Heading {
+                        text: "Audio Master & Per-App Mixer"
+                        level: 3
+                    }
+
+                    RowLayout {
+                        Kirigami.FormData.label: "Audio Output:"
+                        QQC.Label {
+                            text: typeof AudioMaster !== "undefined" && AudioMaster.defaultSink ? AudioMaster.defaultSink : "Default Output"
+                            elide: Text.ElideMiddle
+                            Layout.maximumWidth: 260
+                        }
+                    }
+
+                    QQC.Button {
+                        Kirigami.FormData.label: "Refresh Audio Routing:"
+                        text: "Scan PipeWire / PulseAudio Devices"
+                        icon.name: "view-refresh"
+                        onClicked: if (typeof AudioMaster !== "undefined") AudioMaster.refresh()
+                    }
+
+                    Kirigami.Heading {
+                        text: "Custom Scripts & Automation"
+                        level: 3
+                    }
+
+                    RowLayout {
+                        Kirigami.FormData.label: "User Scripts:"
+                        QQC.Button {
+                            text: "Open Folder"
+                            icon.name: "folder-open"
+                            onClicked: {
+                                if (typeof CustomScripts !== "undefined") CustomScripts.openScriptsFolder()
+                            }
+                        }
+                        QQC.Button {
+                            text: "Add Sample Script"
+                            icon.name: "document-new"
+                            onClicked: {
+                                if (typeof CustomScripts !== "undefined") CustomScripts.createSampleScript()
+                            }
+                        }
+                    }
+                    QQC.Label {
+                        text: "Scripts placed in ~/.config/dynamic-island-pro/scripts/ output JSON and render as live interactive tiles."
                         opacity: 0.7
                         font: Kirigami.Theme.smallFont
                     }

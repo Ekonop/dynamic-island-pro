@@ -89,7 +89,7 @@ TestCase {
         const row = findChild(win.contentItem, "searchResult" + win.results.indexOf(hit))
         verify(row)
         mouseClick(row)
-        compare(win.page, 8)
+        compare(win.page, win.pages.findIndex(p => p.label === "General"))
         compare(win.query, "")
     }
 

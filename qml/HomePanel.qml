@@ -108,7 +108,7 @@ Item {
     signal copyRequested(string text)
     signal linkRequested(string url)
     // The tool picked from the ⋯ menu; it gets the tab slot after the divider.
-    property string extraTool: "clipboard"
+    property string extraTool: "hud"
     readonly property var tools: [
         { key: "hud", label: "System HUD", icon: "utilities-system-monitor" },
         { key: "audiomaster", label: "Audio Master", icon: "audio-speakers" },
@@ -126,10 +126,8 @@ Item {
     property bool menuOpen: false
     readonly property var tabList: [
         { key: "home", label: "Home", icon: "go-home" },
-        { key: "hud", label: "System", icon: "utilities-system-monitor" },
         { key: "music", label: "Music", icon: "media-playback-start" },
         { key: "timer", label: "Timer", icon: "chronometer" },
-        { key: "audiomaster", label: "Audio", icon: "audio-speakers" },
         ...(history && history.settings.save ? [{ key: "notifications", label: "Notifications", icon: "notifications" }] : []),
         { divider: true },
         { key: "todo", label: "To-Do", icon: "view-list-symbolic" },

@@ -98,3 +98,19 @@ target_include_directories(tst_watchers PRIVATE src)
 target_link_libraries(tst_watchers PRIVATE Qt6::Test Qt6::Gui Qt6::DBus Qt6::Qml KF6::ConfigCore KF6::WindowSystem PkgConfig::DBUS1 LayerShellQt::Interface)
 add_test(NAME cpp_watchers COMMAND tst_watchers)
 set_tests_properties(cpp_watchers PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+
+qt_add_executable(tst_hardwaremonitor tests/cpp/tst_hardwaremonitor.cpp src/hardwaremonitor.cpp src/hardwaremonitor.h)
+target_include_directories(tst_hardwaremonitor PRIVATE src)
+target_link_libraries(tst_hardwaremonitor PRIVATE Qt6::Test Qt6::DBus Qt6::Qml)
+add_test(NAME cpp_hardwaremonitor COMMAND tst_hardwaremonitor)
+
+qt_add_executable(tst_spotcalc tests/cpp/tst_spotcalc.cpp src/spotcalc.cpp src/spotcalc.h)
+target_include_directories(tst_spotcalc PRIVATE src)
+target_link_libraries(tst_spotcalc PRIVATE Qt6::Test Qt6::Qml)
+add_test(NAME cpp_spotcalc COMMAND tst_spotcalc)
+
+qt_add_executable(tst_pomodoro tests/cpp/tst_pomodoro.cpp src/pomodorotimer.cpp src/pomodorotimer.h)
+target_include_directories(tst_pomodoro PRIVATE src)
+target_link_libraries(tst_pomodoro PRIVATE Qt6::Test Qt6::Qml)
+add_test(NAME cpp_pomodoro COMMAND tst_pomodoro)
+

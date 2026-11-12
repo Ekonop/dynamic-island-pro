@@ -26,10 +26,17 @@ class PomodoroTimer : public QObject
     Q_PROPERTY(int currentRound READ currentRound NOTIFY changed)
     Q_PROPERTY(int totalRounds READ totalRounds CONSTANT)
     Q_PROPERTY(int completedToday READ completedToday NOTIFY changed)
+    Q_PROPERTY(int workMinutes READ workMinutes NOTIFY changed)
+    Q_PROPERTY(int shortBreakMinutes READ shortBreakMinutes NOTIFY changed)
+    Q_PROPERTY(int longBreakMinutes READ longBreakMinutes NOTIFY changed)
 
 public:
     explicit PomodoroTimer(QObject *parent = nullptr);
     ~PomodoroTimer() override = default;
+
+    int workMinutes() const { return m_workMinutes; }
+    int shortBreakMinutes() const { return m_shortBreakMinutes; }
+    int longBreakMinutes() const { return m_longBreakMinutes; }
 
     QString mode() const { return m_mode; } // "work", "shortBreak", "longBreak"
     bool running() const { return m_running; }

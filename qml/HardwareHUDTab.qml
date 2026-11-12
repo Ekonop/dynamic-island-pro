@@ -9,7 +9,19 @@ Item {
     implicitWidth: 600
     implicitHeight: 390
 
-    readonly property var mon: HardwareMonitor
+    readonly property var mon: typeof HardwareMonitor !== "undefined" ? HardwareMonitor : null
+
+    Component.onCompleted: {
+        if (mon && typeof mon.activeMode !== "undefined") {
+            mon.activeMode = true
+        }
+    }
+
+    Component.onDestruction: {
+        if (mon && typeof mon.activeMode !== "undefined") {
+            mon.activeMode = false
+        }
+    }
 
     Column {
         anchors.fill: parent
@@ -49,11 +61,13 @@ Item {
                             font.weight: Font.DemiBold
                             font.pixelSize: 13
                         }
-                        Item { width: 4 }
+                        Item {
+                            width: Math.max(0, parent.width - 16 - 30 - cpuTempText.implicitWidth - 18)
+                        }
                         Text {
-                            anchors.right: parent.right
-                            text: mon.cpuTemp > 0 ? mon.cpuTemp + "°C" : (mon.cpuFreqMHz + " MHz")
-                            color: mon.cpuTemp > 80 ? "#ef4444" : palette.placeholderText
+                            id: cpuTempText
+                            text: mon && mon.cpuTemp > 0 ? mon.cpuTemp + "°C" : (mon ? mon.cpuFreqMHz + " MHz" : "")
+                            color: mon && mon.cpuTemp > 80 ? "#ef4444" : palette.placeholderText
                             font.pixelSize: 11
                         }
                     }
@@ -110,10 +124,12 @@ Item {
                             font.weight: Font.DemiBold
                             font.pixelSize: 13
                         }
-                        Item { width: 4 }
+                        Item {
+                            width: Math.max(0, parent.width - 16 - 32 - gpuVramText.implicitWidth - 18)
+                        }
                         Text {
-                            anchors.right: parent.right
-                            text: mon.gpuVramTotalMB > 0 ? (mon.gpuVramUsedMB + "M") : "Active"
+                            id: gpuVramText
+                            text: mon && mon.gpuVramTotalMB > 0 ? (mon.gpuVramUsedMB + "M") : "Active"
                             color: palette.placeholderText
                             font.pixelSize: 11
                         }
@@ -162,10 +178,12 @@ Item {
                             font.weight: Font.DemiBold
                             font.pixelSize: 13
                         }
-                        Item { width: 4 }
+                        Item {
+                            width: Math.max(0, parent.width - 16 - 32 - ramText.implicitWidth - 18)
+                        }
                         Text {
-                            anchors.right: parent.right
-                            text: mon.ramUsedGB + " / " + mon.ramTotalGB + "G"
+                            id: ramText
+                            text: mon ? mon.ramUsedGB + " / " + mon.ramTotalGB + "G" : ""
                             color: palette.placeholderText
                             font.pixelSize: 11
                         }

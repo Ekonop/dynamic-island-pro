@@ -49,12 +49,17 @@ class HardwareMonitor : public QObject
 
     // Battery Wattage & Power Profiles
     Q_PROPERTY(qreal batteryWatts READ batteryWatts NOTIFY changed)
+    Q_PROPERTY(bool keepAwake READ keepAwake WRITE setKeepAwake NOTIFY keepAwakeChanged)
     Q_PROPERTY(QString powerProfile READ powerProfile NOTIFY powerProfileChanged)
     Q_PROPERTY(QStringList availablePowerProfiles READ availablePowerProfiles CONSTANT)
+    Q_PROPERTY(bool activeMode READ activeMode WRITE setActiveMode NOTIFY activeModeChanged)
 
 public:
     explicit HardwareMonitor(QObject *parent = nullptr);
     ~HardwareMonitor() override = default;
+
+    bool activeMode() const { return m_activeMode; }
+    void setActiveMode(bool active);
 
     qreal cpuUsage() const { return m_cpuUsage; }
     QVariantList cpuCores() const { return m_cpuCores; }
@@ -82,8 +87,10 @@ public:
     qreal diskWriteMbps() const { return m_diskWriteMbps; }
 
     qreal batteryWatts() const { return m_batteryWatts; }
+    bool keepAwake() const { return m_keepAwake; }
+    void setKeepAwake(bool on);
     QString powerProfile() const { return m_powerProfile; }
-    QStringList availablePowerProfiles() const { return { QStringLiteral("performance"), QStringLiteral("balanced"), QStringLiteral("power-saver") }; }
+    QStringList availablePowerProfiles() const { return { QStringLiteral("performance"), QStringLiteral("balanced"), QStringLiteral("power-saver"), QStringLiteral("keep-awake") }; }
 
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void setPowerProfile(const QString &profile);
@@ -99,6 +106,8 @@ public:
 Q_SIGNALS:
     void changed();
     void powerProfileChanged();
+    void keepAwakeChanged();
+    void activeModeChanged();
 
 private:
     struct CpuStat {
@@ -155,5 +164,7 @@ private:
     qreal m_diskWriteMbps = 0;
 
     qreal m_batteryWatts = 0;
+    bool m_keepAwake = false;
+    bool m_activeMode = false;
     QString m_powerProfile = QStringLiteral("balanced");
 };
