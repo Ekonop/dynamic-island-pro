@@ -73,6 +73,8 @@ Item {
     property var quickHidden: []
     property bool showTime: true
     property bool showDate: true
+    property string clockFormat: "24h"
+    property bool showSeconds: false
     property var sound: null
     property var clipboard: null
     property var notes: null
@@ -108,19 +110,19 @@ Item {
     signal copyRequested(string text)
     signal linkRequested(string url)
     // The tool picked from the ⋯ menu; it gets the tab slot after the divider.
-    property string extraTool: "hud"
+    property string extraTool: "clipboard"
     readonly property var tools: [
+        { key: "clipboard", label: "Clipboard", icon: "edit-paste-symbolic" },
+        { key: "notes", label: "Notes", icon: "document-edit-symbolic" },
+        { key: "shelf", label: "Shelf", icon: "folder-download-symbolic" },
+        { key: "links", label: "Quick links", icon: "link-symbolic" },
+        { key: "color", label: "Colour picker", icon: "color-picker-symbolic" },
         { key: "hud", label: "System HUD", icon: "utilities-system-monitor" },
         { key: "audiomaster", label: "Audio Master", icon: "audio-speakers" },
         { key: "displaytools", label: "Display & Screen", icon: "preferences-desktop-display" },
         { key: "pomodoro", label: "Pomodoro Focus", icon: "chronometer" },
         { key: "spotcalc", label: "Calculator", icon: "accessories-calculator" },
-        { key: "scripts", label: "Script Tiles", icon: "utilities-terminal" },
-        { key: "clipboard", label: "Clipboard", icon: "edit-paste-symbolic" },
-        { key: "notes", label: "Notes", icon: "document-edit-symbolic" },
-        { key: "shelf", label: "Shelf", icon: "folder-download-symbolic" },
-        { key: "links", label: "Quick links", icon: "link-symbolic" },
-        { key: "color", label: "Colour picker", icon: "color-picker-symbolic" }
+        { key: "scripts", label: "Script Tiles", icon: "utilities-terminal" }
     ]
     readonly property var extra: tools.find(t => t.key === extraTool) || tools[0]
     property bool menuOpen: false
@@ -188,7 +190,7 @@ Item {
     function refreshClock() { clock = now() }
 
     Timer {
-        interval: 10000
+        interval: panel.showSeconds ? 1000 : 10000
         repeat: true
         running: panel.visible
         onTriggered: panel.refreshClock()
@@ -205,7 +207,16 @@ Item {
             objectName: "panelTime"
             visible: panel.showTime
             anchors.baseline: parent.children[1].baseline
-            text: Qt.formatTime(panel.clock, "HH:mm")
+            text: {
+                let fmt = panel.clockFormat === "12h" ? "h:mm" : "HH:mm"
+                if (panel.showSeconds) {
+                    fmt += ":ss"
+                }
+                if (panel.clockFormat === "12h") {
+                    fmt += " AP"
+                }
+                return Qt.formatTime(panel.clock, fmt)
+            }
             color: palette.windowText
             font.pixelSize: 15
             font.weight: Font.DemiBold
@@ -682,57 +693,64 @@ Item {
         z: 10
         x: tabs.width - width
         y: tabs.height + 6
-        width: 150
-        height: menuColumn.height + 12
+        width: 170
+        height: Math.min(panel.height - y - 10, menuColumn.height + 12)
         radius: 16
         color: palette.base
         border.color: palette.button
+        clip: true
 
-        Column {
-            id: menuColumn
-            x: 6
-            y: 6
-            width: parent.width - 12
-            Repeater {
-                model: panel.tools
-                delegate: Rectangle {
-                    required property var modelData
-                    objectName: "menu-" + modelData.key
-                    width: menuColumn.width
-                    height: 36
-                    radius: 10
-                    color: itemArea.containsMouse ? palette.button : "transparent"
-                    Row {
-                        x: 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 9
-                        Rectangle {
-                            width: 24
-                            height: 24
-                            radius: 7
-                            color: panel.extraTool === modelData.key ? palette.accent : palette.button
-                            Kirigami.Icon {
-                                anchors.centerIn: parent
-                                width: 14
-                                height: 14
-                                source: modelData.icon
-                                color: panel.extraTool === modelData.key ? "#ffffff" : palette.windowText
-                                isMask: true
+        QQC.ScrollView {
+            anchors.fill: parent
+            anchors.margins: 6
+            contentWidth: availableWidth
+            contentHeight: menuColumn.height
+
+            Column {
+                id: menuColumn
+                width: parent.width
+                spacing: 2
+                Repeater {
+                    model: panel.tools
+                    delegate: Rectangle {
+                        required property var modelData
+                        objectName: "menu-" + modelData.key
+                        width: menuColumn.width
+                        height: 36
+                        radius: 10
+                        color: itemArea.containsMouse ? palette.button : "transparent"
+                        Row {
+                            x: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 9
+                            Rectangle {
+                                width: 24
+                                height: 24
+                                radius: 7
+                                color: panel.extraTool === modelData.key ? palette.accent : palette.button
+                                Kirigami.Icon {
+                                    anchors.centerIn: parent
+                                    width: 14
+                                    height: 14
+                                    source: modelData.icon
+                                    color: panel.extraTool === modelData.key ? "#ffffff" : palette.windowText
+                                    isMask: true
+                                }
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: modelData.label
+                                color: palette.windowText
+                                font.pixelSize: 12
+                                font.weight: Font.DemiBold
                             }
                         }
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: modelData.label
-                            color: palette.windowText
-                            font.pixelSize: 12
-                            font.weight: Font.DemiBold
+                        MouseArea {
+                            id: itemArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: panel.pickTool(modelData.key)
                         }
-                    }
-                    MouseArea {
-                        id: itemArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: panel.pickTool(modelData.key)
                     }
                 }
             }

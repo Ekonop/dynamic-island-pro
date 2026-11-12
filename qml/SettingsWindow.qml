@@ -398,6 +398,25 @@ QQC.ApplicationWindow {
                         checked: win.prefs.panel.date
                         onToggled: win.prefs.panel.date = checked
                     }
+                    QQC.ComboBox {
+                        Kirigami.FormData.label: "Clock time format:"
+                        enabled: win.prefs.panel.time
+                        model: [
+                            { label: "24-Hour (14:05)", value: "24h" },
+                            { label: "12-Hour (2:05 PM)", value: "12h" }
+                        ]
+                        textRole: "label"
+                        valueRole: "value"
+                        currentIndex: win.prefs.panel.clockFormat === "12h" ? 1 : 0
+                        onActivated: index => win.prefs.panel.clockFormat = model[index].value
+                    }
+                    QQC.CheckBox {
+                        Kirigami.FormData.label: "Show seconds:"
+                        enabled: win.prefs.panel.time
+                        text: "Display seconds in the clock (:ss)"
+                        checked: win.prefs.panel.showSeconds
+                        onToggled: win.prefs.panel.showSeconds = checked
+                    }
                 }
             }
             Page {

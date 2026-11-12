@@ -69,16 +69,24 @@ void DisplayControl::setBrightness(int percent)
     m_brightness = percent;
     Q_EMIT brightnessChanged(m_brightness);
 
+    // Primary: Call KDE Solid setBrightness (normal with visual feedback or fallback silent)
     QDBusInterface iface(QStringLiteral("org.kde.Solid.PowerManagement"),
                          QStringLiteral("/org/kde/Solid/PowerManagement/Actions/BrightnessControl"),
                          QStringLiteral("org.kde.Solid.PowerManagement.Actions.BrightnessControl"),
                          QDBusConnection::sessionBus());
     if (iface.isValid()) {
         int targetVal = (m_maxBrightness > 0) ? std::round((percent * m_maxBrightness) / 100.0) : percent;
-        iface.call(u"setBrightnessSilent"_s, targetVal);
-    } else {
-        // Fallback brightnessctl
-        QProcess::startDetached(QStringLiteral("brightnessctl"), {QStringLiteral("s"), QString::number(percent) + u"%"_s});
+        iface.call(u"setBrightness"_s, targetVal);
+    }
+
+    // Direct Wayland ScreenBrightness interface (PowerDevil 6)
+    QDBusInterface screenIface(QStringLiteral("org.kde.ScreenBrightness"),
+                               QStringLiteral("/org/kde/ScreenBrightness/display0"),
+                               QStringLiteral("org.kde.ScreenBrightness.Display"),
+                               QDBusConnection::sessionBus());
+    if (screenIface.isValid()) {
+        int targetVal = std::round(percent * 100.0);
+        screenIface.call(u"SetBrightness"_s, targetVal, static_cast<uint>(0));
     }
 }
 
@@ -133,6 +141,7 @@ void DisplayControl::setNightLightTemperature(int kelvin)
     m_nightLightTemperature = kelvin;
     Q_EMIT nightLightChanged();
 
+    // 1. Live preview on KWin
     QDBusInterface kwinNight(QStringLiteral("org.kde.KWin"),
                             QStringLiteral("/org/kde/KWin/NightLight"),
                             QStringLiteral("org.kde.KWin.NightLight"),
@@ -140,6 +149,14 @@ void DisplayControl::setNightLightTemperature(int kelvin)
     if (kwinNight.isValid()) {
         kwinNight.call(u"preview"_s, static_cast<uint>(kelvin));
     }
+
+    // 2. Persist to kwinrc so it remains when preview ends or on next cycle
+    QProcess::startDetached(QStringLiteral("kwriteconfig6"), {
+        QStringLiteral("--file"), QStringLiteral("kwinrc"),
+        QStringLiteral("--group"), QStringLiteral("NightColor"),
+        QStringLiteral("--key"), QStringLiteral("NightTemperature"),
+        QString::number(kelvin)
+    });
 }
 
 void DisplayControl::captureArea()

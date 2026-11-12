@@ -62,6 +62,36 @@ void HardwareMonitor::refresh()
     updateDisk();
     updateBatteryPower();
 
+    // Read Uptime
+    QFile uptimeFile(QStringLiteral("/proc/uptime"));
+    if (uptimeFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        double uptimeSec = uptimeFile.readAll().split(' ').first().toDouble();
+        int days = uptimeSec / 86400;
+        int hours = (static_cast<int>(uptimeSec) % 86400) / 3600;
+        int mins = (static_cast<int>(uptimeSec) % 3600) / 60;
+        if (days > 0) {
+            m_uptimeFormatted = QStringLiteral("%1d %2h %3m").arg(days).arg(hours).arg(mins);
+        } else if (hours > 0) {
+            m_uptimeFormatted = QStringLiteral("%1h %2m").arg(hours).arg(mins);
+        } else {
+            m_uptimeFormatted = QStringLiteral("%1m").arg(mins);
+        }
+    }
+
+    // Read Load Average & Process Count
+    QFile loadFile(QStringLiteral("/proc/loadavg"));
+    if (loadFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        QString line = QString::fromUtf8(loadFile.readAll()).trimmed();
+        QStringList parts = line.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+        if (parts.size() >= 4) {
+            m_loadAverage = QStringLiteral("%1, %2, %3").arg(parts[0], parts[1], parts[2]);
+            QStringList procs = parts[3].split(QLatin1Char('/'));
+            if (procs.size() >= 2) {
+                m_processCount = procs[1].toInt();
+            }
+        }
+    }
+
     Q_EMIT changed();
 }
 

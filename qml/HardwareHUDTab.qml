@@ -308,18 +308,18 @@ Item {
                     Row {
                         spacing: 6
                         Repeater {
-                            model: ["performance", "balanced", "power-saver"]
+                            model: ["performance", "balanced", "power-saver", "keep-awake"]
                             delegate: Rectangle {
-                                width: 80
+                                width: modelData === "keep-awake" ? 82 : 72
                                 height: 26
                                 radius: 13
-                                readonly property bool active: mon.powerProfile === modelData
-                                color: active ? "#f59e0b" : Qt.rgba(1, 1, 1, 0.08)
-                                border.color: active ? "#f59e0b" : Qt.rgba(1, 1, 1, 0.15)
+                                readonly property bool active: mon && (mon.powerProfile === modelData || (modelData === "keep-awake" && mon.keepAwake))
+                                color: active ? (modelData === "keep-awake" ? "#38bdf8" : "#f59e0b") : Qt.rgba(1, 1, 1, 0.08)
+                                border.color: active ? (modelData === "keep-awake" ? "#38bdf8" : "#f59e0b") : Qt.rgba(1, 1, 1, 0.15)
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: modelData === "power-saver" ? "Saver" : (modelData.charAt(0).toUpperCase() + modelData.slice(1))
+                                    text: modelData === "power-saver" ? "Saver" : (modelData === "keep-awake" ? "Awake" : (modelData.charAt(0).toUpperCase() + modelData.slice(1)))
                                     color: active ? "#000000" : palette.windowText
                                     font.pixelSize: 11
                                     font.weight: active ? Font.Bold : Font.Normal
@@ -327,7 +327,7 @@ Item {
 
                                 MouseArea {
                                     anchors.fill: parent
-                                    onClicked: mon.setPowerProfile(modelData)
+                                    onClicked: if (mon) mon.setPowerProfile(modelData)
                                 }
                             }
                         }
@@ -336,7 +336,7 @@ Item {
             }
         }
 
-        // Quick System & Desktop Power Actions
+        // Quick System & Desktop Power Actions & Status Bar
         Rectangle {
             width: parent.width
             height: 64
@@ -345,42 +345,78 @@ Item {
             border.color: Qt.rgba(1, 1, 1, 0.1)
 
             Row {
-                anchors.centerIn: parent
-                spacing: 12
+                anchors.fill: parent
+                anchors.margins: 10
+                spacing: 10
 
-                // Kill Window Button
-                Button {
-                    text: "Kill App"
-                    icon.name: "process-stop"
-                    onClicked: mon.killWindow()
+                // Quick Buttons
+                Row {
+                    spacing: 8
+                    Button {
+                        text: "Kill App"
+                        icon.name: "process-stop"
+                        onClicked: if (mon) mon.killWindow()
+                    }
+                    Button {
+                        text: "Restart Plasma"
+                        icon.name: "view-refresh"
+                        onClicked: if (mon) mon.restartPlasma()
+                    }
+                    Button {
+                        text: "Flush RAM"
+                        icon.name: "edit-clear-all"
+                        onClicked: if (mon) mon.dropCaches()
+                    }
+                    Button {
+                        text: "Lock"
+                        icon.name: "system-lock-screen"
+                        onClicked: if (mon) mon.lockScreen()
+                    }
+                    Button {
+                        text: "Sleep"
+                        icon.name: "system-suspend"
+                        onClicked: if (mon) mon.sleepSystem()
+                    }
                 }
 
-                // Restart Plasma Shell
-                Button {
-                    text: "Restart Plasma"
-                    icon.name: "view-refresh"
-                    onClicked: mon.restartPlasma()
+                Item {
+                    width: Math.max(8, parent.width - 450 - statusInfoCol.implicitWidth)
                 }
 
-                // Drop Caches
-                Button {
-                    text: "Flush RAM"
-                    icon.name: "edit-clear-all"
-                    onClicked: mon.dropCaches()
-                }
-
-                // Lock Screen
-                Button {
-                    text: "Lock"
-                    icon.name: "system-lock-screen"
-                    onClicked: mon.lockScreen()
-                }
-
-                // Sleep
-                Button {
-                    text: "Sleep"
-                    icon.name: "system-suspend"
-                    onClicked: mon.sleepSystem()
+                // Linux Uptime & Load Average Badge
+                Column {
+                    id: statusInfoCol
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 3
+                    Row {
+                        spacing: 4
+                        Kirigami.Icon {
+                            width: 13
+                            height: 13
+                            source: "chronometer"
+                            color: palette.placeholderText
+                        }
+                        Text {
+                            text: "Up: " + (mon ? mon.uptimeFormatted : "")
+                            color: palette.windowText
+                            font.pixelSize: 11
+                            font.weight: Font.DemiBold
+                        }
+                    }
+                    Row {
+                        spacing: 4
+                        Kirigami.Icon {
+                            width: 13
+                            height: 13
+                            source: "utilities-system-monitor"
+                            color: palette.placeholderText
+                        }
+                        Text {
+                            text: "Load: " + (mon ? mon.loadAverage : "")
+                            color: palette.placeholderText
+                            font.pixelSize: 10
+                        }
+                    }
                 }
             }
         }

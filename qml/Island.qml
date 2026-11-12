@@ -95,6 +95,8 @@ Item {
     readonly property int jobRows: Math.min(jobs.count, 4)
     property bool panelTime: true
     property bool panelDate: true
+    property string clockFormat: "24h"
+    property bool showSeconds: false
     property var now: () => new Date()
     property int battery: -1
     property bool charging: false
@@ -365,8 +367,8 @@ Item {
     Timer {
         id: closeTimer
         interval: 600
-        // Stays open while typing a note or a search, even with the pointer elsewhere.
-        running: island.open && !island.hovered && !(panelLoader.item && panelLoader.item.typing)
+        // Stays open while typing a note or a search, or when the more menu is open, even with the pointer elsewhere.
+        running: island.open && !island.hovered && !(panelLoader.item && panelLoader.item.typing) && !(panelLoader.item && panelLoader.item.menuOpen)
                  && (!island.openedByKeyboard || island.touched)
         onTriggered: island.open = false
     }
@@ -1301,6 +1303,8 @@ Item {
             quickHidden: island.quickHidden
             showTime: island.panelTime
             showDate: island.panelDate
+            clockFormat: island.clockFormat
+            showSeconds: island.showSeconds
             sound: island.sound
             onSettingsRequested: {
                 island.open = false

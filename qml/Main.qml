@@ -363,6 +363,8 @@ Window {
         quickHidden: L.toList(prefs.quickButtons.hidden)
         panelTime: prefs.panel.time
         panelDate: prefs.panel.date
+        clockFormat: prefs.panel.clockFormat
+        showSeconds: prefs.panel.showSeconds
         battery: SystemStatus.battery
         charging: SystemStatus.charging
         batteryState: SystemStatus.batteryState

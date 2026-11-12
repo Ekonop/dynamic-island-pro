@@ -54,6 +54,11 @@ class HardwareMonitor : public QObject
     Q_PROPERTY(QStringList availablePowerProfiles READ availablePowerProfiles CONSTANT)
     Q_PROPERTY(bool activeMode READ activeMode WRITE setActiveMode NOTIFY activeModeChanged)
 
+    // Linux System Health & Uptime
+    Q_PROPERTY(QString uptimeFormatted READ uptimeFormatted NOTIFY changed)
+    Q_PROPERTY(QString loadAverage READ loadAverage NOTIFY changed)
+    Q_PROPERTY(int processCount READ processCount NOTIFY changed)
+
 public:
     explicit HardwareMonitor(QObject *parent = nullptr);
     ~HardwareMonitor() override = default;
@@ -91,6 +96,10 @@ public:
     void setKeepAwake(bool on);
     QString powerProfile() const { return m_powerProfile; }
     QStringList availablePowerProfiles() const { return { QStringLiteral("performance"), QStringLiteral("balanced"), QStringLiteral("power-saver"), QStringLiteral("keep-awake") }; }
+
+    QString uptimeFormatted() const { return m_uptimeFormatted; }
+    QString loadAverage() const { return m_loadAverage; }
+    int processCount() const { return m_processCount; }
 
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void setPowerProfile(const QString &profile);
@@ -167,4 +176,8 @@ private:
     bool m_keepAwake = false;
     bool m_activeMode = false;
     QString m_powerProfile = QStringLiteral("balanced");
+
+    QString m_uptimeFormatted;
+    QString m_loadAverage;
+    int m_processCount = 0;
 };

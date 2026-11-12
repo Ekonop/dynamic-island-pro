@@ -13,7 +13,7 @@ QtObject {
         behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, openOnHover: false, coverLookup: true, lyrics: true },
         weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false },
         quickButtons: { hidden: [] },
-        panel: { time: true, date: true },
+        panel: { time: true, date: true, clockFormat: "24h", showSeconds: false },
         show: { levels: true, notifications: true, privacy: true, devices: true, meetings: true, power: true, jobs: true },
         idle: { mode: "glances", events: true, battery: true, time: true, weather: true, updates: false, todo: true, animateOnHoverOnly: true },
         history: { save: true, days: 7, system: true, apps: true, others: true, off: [] },
@@ -162,6 +162,9 @@ QtObject {
         // The clock and date at the top of the open panel.
         property bool time: prefs.defaults.panel.time
         property bool date: prefs.defaults.panel.date
+        // Clock format: "24h" ("14:05") or "12h" ("2:05 PM")
+        property string clockFormat: prefs.defaults.panel.clockFormat
+        property bool showSeconds: prefs.defaults.panel.showSeconds
     }
 
     function reset() {
