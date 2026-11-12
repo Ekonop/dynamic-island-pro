@@ -13,6 +13,11 @@ QtObject {
         behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, openOnHover: false, coverLookup: true, lyrics: true },
         weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false },
         quickButtons: { hidden: [] },
+        more: {
+            order: ["clipboard", "notes", "shelf", "links", "color", "hud", "audiomaster", "displaytools", "pomodoro", "spotcalc", "scripts"],
+            hidden: [],
+            defaultTool: "clipboard"
+        },
         panel: { time: true, date: true, clockFormat: "24h", showSeconds: false },
         show: { levels: true, notifications: true, privacy: true, devices: true, meetings: true, power: true, jobs: true, zapfast: true, zapfastBubble: false },
         idle: { mode: "glances", events: true, battery: true, time: true, weather: true, updates: false, todo: true, date: false, pomodoro: false, animateOnHoverOnly: true, clockFormat: "24h", showSeconds: false },
@@ -159,6 +164,14 @@ QtObject {
         category: "tools"
         property string links: "[]"
         property var colors: []
+    }
+
+    property Settings more: Settings {
+        location: prefs.location
+        category: "more"
+        property var order: prefs.defaults.more.order
+        property var hidden: prefs.defaults.more.hidden
+        property string defaultTool: prefs.defaults.more.defaultTool
     }
 
     property Settings panel: Settings {

@@ -66,6 +66,8 @@ Item {
     readonly property real historyChipWidth: showHistoryChip ? historyChip.width + 8 : 0
     signal notificationsLeft()
     property string extraTool: "clipboard"
+    property var moreHidden: []
+    property var moreOrder: []
     // The clipboard and notes tabs need typing; the rest of the time the island never takes the keyboard.
     readonly property bool wantsKeyboard: open && panelLoader.item !== null && (panelLoader.item.wantsKeyboard || openedByKeyboard)
     property bool systemControls: true
@@ -1340,6 +1342,8 @@ Item {
             calendar: island.calendar
             showQuickButtons: island.systemControls
             quickHidden: island.quickHidden
+            moreHidden: island.moreHidden
+            moreOrder: island.moreOrder
             showTime: island.panelTime
             showDate: island.panelDate
             clockFormat: island.clockFormat

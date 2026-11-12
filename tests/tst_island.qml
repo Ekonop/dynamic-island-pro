@@ -1403,6 +1403,25 @@ Item {
             compare(island.wantsKeyboard, false)
         }
 
+        function test_more_menu_organize_and_hide() {
+            const { island } = make(null)
+            island.moreHidden = ["notes", "color"]
+            island.moreOrder = ["hud", "spotcalc", "clipboard", "shelf"]
+            island.open = true
+            tryCompare(island, "open", true)
+            tryCompare(island, "height", island.size.h)
+            mouseClick(findChild(island, "tab-more"))
+            const menu = findChild(island, "moreMenu")
+            compare(menu.visible, true)
+            compare(findChild(island, "menu-notes"), null)
+            compare(findChild(island, "menu-color"), null)
+            verify(findChild(island, "menu-hud") !== null)
+            verify(findChild(island, "menu-spotcalc") !== null)
+            mouseClick(findChild(island, "menu-hud"))
+            tryCompare(island, "extraTool", "hud")
+            compare(findChild(island, "tabLabel-extra").text, "System HUD")
+        }
+
         function test_volume_alert_then_back() {
             const { island } = make(null)
             island.showAlert({ kind: "volume", value: 64, muted: false }, 1000)

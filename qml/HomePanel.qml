@@ -111,7 +111,9 @@ Item {
     signal linkRequested(string url)
     // The tool picked from the ⋯ menu; it gets the tab slot after the divider.
     property string extraTool: "clipboard"
-    readonly property var tools: [
+    property var moreHidden: []
+    property var moreOrder: []
+    readonly property var defaultTools: [
         { key: "clipboard", label: "Clipboard", icon: "edit-paste-symbolic" },
         { key: "notes", label: "Notes", icon: "document-edit-symbolic" },
         { key: "shelf", label: "Shelf", icon: "folder-download-symbolic" },
@@ -124,6 +126,27 @@ Item {
         { key: "spotcalc", label: "Calculator", icon: "accessories-calculator" },
         { key: "scripts", label: "Script Tiles", icon: "utilities-terminal" }
     ]
+    readonly property var allTools: {
+        const map = {}
+        for (let t of defaultTools) map[t.key] = t
+        const order = (moreOrder && moreOrder.length) ? moreOrder : defaultTools.map(t => t.key)
+        const res = []
+        for (let k of order) {
+            if (map[k]) {
+                res.push(map[k])
+                delete map[k]
+            }
+        }
+        for (let t of defaultTools) {
+            if (map[t.key]) res.push(map[t.key])
+        }
+        return res
+    }
+    readonly property var tools: {
+        const hidden = moreHidden || []
+        const list = allTools.filter(t => !hidden.includes(t.key))
+        return list.length ? list : allTools
+    }
     readonly property var extra: tools.find(t => t.key === extraTool) || tools[0]
     property bool menuOpen: false
     readonly property var tabList: [

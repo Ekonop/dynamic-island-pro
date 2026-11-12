@@ -33,6 +33,39 @@ QQC.ApplicationWindow {
     readonly property var knownApps: L.parseKnownApps(prefs.history.known)
     readonly property var offApps: L.toList(prefs.history.off)
     readonly property var urgentApps: L.toList(prefs.fullScreen.urgent)
+    readonly property var defaultMoreTools: [
+        { key: "clipboard", label: "Clipboard", icon: "edit-paste-symbolic", description: "Search and paste recent clipboard history" },
+        { key: "notes", label: "Notes", icon: "document-edit-symbolic", description: "Quick scratchpad with auto-save" },
+        { key: "shelf", label: "Shelf", icon: "folder-download-symbolic", description: "Drag & drop temporary file holding shelf" },
+        { key: "links", label: "Quick links", icon: "link-symbolic", description: "Fast bookmarks and path launchers" },
+        { key: "color", label: "Colour picker", icon: "color-picker-symbolic", description: "Screen pixel color eyedropper & palette" },
+        { key: "hud", label: "System HUD", icon: "utilities-system-monitor", description: "Hardware telemetry, CPU/GPU loads & power profile" },
+        { key: "audiomaster", label: "Audio Master", icon: "audio-speakers", description: "Audio sink switcher and per-app volume mixer" },
+        { key: "displaytools", label: "Display & Screen", icon: "preferences-desktop-display", description: "Screen brightness, Night Light warmth & screenshots" },
+        { key: "pomodoro", label: "Pomodoro Focus", icon: "chronometer", description: "Focus work sessions and break intervals" },
+        { key: "spotcalc", label: "Calculator", icon: "accessories-calculator", description: "Quick math, unit conversions & programmer bases" },
+        { key: "scripts", label: "Script Tiles", icon: "utilities-terminal", description: "Custom executable user script widgets" }
+    ]
+    readonly property var hiddenMoreTools: L.toList(prefs.more.hidden)
+    readonly property var orderedMoreTools: {
+        const order = L.toList(prefs.more.order)
+        const map = {}
+        for (let t of defaultMoreTools) map[t.key] = t
+        const res = []
+        for (let k of order) {
+            if (map[k]) {
+                res.push(map[k])
+                delete map[k]
+            }
+        }
+        for (let t of defaultMoreTools) {
+            if (map[t.key]) res.push(map[t.key])
+        }
+        return res
+    }
+    function saveMoreOrder(list) {
+        prefs.more.order = list.map(t => t.key)
+    }
 
     function saveLinks(list) { prefs.tools.links = JSON.stringify(list) }
     function moved(list, from, to) {
@@ -105,6 +138,7 @@ QQC.ApplicationWindow {
             { label: "Weather", icon: "weather-few-clouds" },
             { label: "Quick buttons", icon: "view-grid" },
             { label: "Quick links", icon: "link" },
+            { label: "More menu", icon: "overflow-menu" },
             { label: "Pro Tools", icon: "utilities-system-monitor" },
             { label: "General", icon: "preferences-system" }
     ]
@@ -1037,6 +1071,169 @@ QQC.ApplicationWindow {
                         text: "They open from the island: ⋯ → Quick links."
                         opacity: 0.7
                         font: Kirigami.Theme.smallFont
+                    }
+                }
+            }
+            Page {
+                title: "More menu"
+                Kirigami.FormLayout {
+                    Layout.fillWidth: true
+
+                    QQC.ComboBox {
+                        Kirigami.FormData.label: "Pinned quick tool:"
+                        Kirigami.FormData.labelAlignment: Qt.AlignTop
+                        model: win.defaultMoreTools
+                        textRole: "label"
+                        valueRole: "key"
+                        currentIndex: Math.max(0, win.defaultMoreTools.findIndex(t => t.key === win.prefs.panel.extraTool))
+                        onActivated: win.prefs.panel.extraTool = currentValue
+                    }
+
+                    QQC.Label {
+                        text: "The pinned tool appears directly in the top tab bar next to To-Do."
+                        opacity: 0.7
+                        font: Kirigami.Theme.smallFont
+                    }
+
+                    Item { Kirigami.FormData.isSection: true }
+
+                    ColumnLayout {
+                        Kirigami.FormData.label: "Tools in More menu:"
+                        Kirigami.FormData.labelAlignment: Qt.AlignTop
+                        Layout.fillWidth: true
+                        spacing: 6
+
+                        QQC.Label {
+                            text: "Show, hide, and reorder the tools that appear in the ⋯ (More) menu."
+                            opacity: 0.7
+                            font: Kirigami.Theme.smallFont
+                        }
+
+                        Repeater {
+                            model: win.orderedMoreTools
+                            delegate: Rectangle {
+                                required property var modelData
+                                required property int index
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 46
+                                radius: 8
+                                color: (index % 2 === 0) ? Qt.rgba(1, 1, 1, 0.03) : "transparent"
+                                border.color: (win.prefs.panel.extraTool === modelData.key) ? palette.accent : "transparent"
+                                border.width: 1
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 8
+                                    anchors.rightMargin: 8
+                                    spacing: 8
+
+                                    QQC.CheckBox {
+                                        checked: !win.hiddenMoreTools.includes(modelData.key)
+                                        QQC.ToolTip.text: checked ? "Shown in More menu" : "Hidden from More menu"
+                                        QQC.ToolTip.visible: hovered
+                                        onToggled: win.prefs.more.hidden = win.toggled(win.hiddenMoreTools, modelData.key, !checked)
+                                    }
+
+                                    Rectangle {
+                                        width: 28
+                                        height: 28
+                                        radius: 6
+                                        color: win.prefs.panel.extraTool === modelData.key ? palette.accent : palette.button
+                                        Kirigami.Icon {
+                                            anchors.centerIn: parent
+                                            width: 16
+                                            height: 16
+                                            source: modelData.icon
+                                            color: win.prefs.panel.extraTool === modelData.key ? "#ffffff" : palette.windowText
+                                            isMask: true
+                                        }
+                                    }
+
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 1
+
+                                        RowLayout {
+                                            spacing: 6
+                                            QQC.Label {
+                                                text: modelData.label
+                                                font.weight: Font.DemiBold
+                                            }
+                                            Rectangle {
+                                                visible: win.prefs.panel.extraTool === modelData.key
+                                                width: pinBadge.implicitWidth + 8
+                                                height: 16
+                                                radius: 4
+                                                color: palette.accent
+                                                Text {
+                                                    id: pinBadge
+                                                    anchors.centerIn: parent
+                                                    text: "PINNED"
+                                                    color: "#ffffff"
+                                                    font.pixelSize: 9
+                                                    font.weight: Font.Bold
+                                                }
+                                            }
+                                        }
+
+                                        QQC.Label {
+                                            text: modelData.description || ""
+                                            opacity: 0.65
+                                            font: Kirigami.Theme.smallFont
+                                            elide: Text.ElideRight
+                                            Layout.fillWidth: true
+                                        }
+                                    }
+
+                                    QQC.ToolButton {
+                                        icon.name: "go-up"
+                                        text: "Move up"
+                                        display: QQC.AbstractButton.IconOnly
+                                        enabled: index > 0
+                                        QQC.ToolTip.text: "Move up"
+                                        QQC.ToolTip.visible: hovered
+                                        onClicked: win.saveMoreOrder(win.moved(win.orderedMoreTools, index, index - 1))
+                                    }
+
+                                    QQC.ToolButton {
+                                        icon.name: "go-down"
+                                        text: "Move down"
+                                        display: QQC.AbstractButton.IconOnly
+                                        enabled: index < win.orderedMoreTools.length - 1
+                                        QQC.ToolTip.text: "Move down"
+                                        QQC.ToolTip.visible: hovered
+                                        onClicked: win.saveMoreOrder(win.moved(win.orderedMoreTools, index, index + 1))
+                                    }
+
+                                    QQC.ToolButton {
+                                        icon.name: "pin-symbolic"
+                                        text: "Pin to tabs"
+                                        display: QQC.AbstractButton.IconOnly
+                                        checked: win.prefs.panel.extraTool === modelData.key
+                                        QQC.ToolTip.text: "Pin this tool to top tabs"
+                                        QQC.ToolTip.visible: hovered
+                                        onClicked: win.prefs.panel.extraTool = modelData.key
+                                    }
+                                }
+                            }
+                        }
+
+                        RowLayout {
+                            spacing: 10
+                            Layout.topMargin: 8
+
+                            QQC.Button {
+                                text: "Show all"
+                                icon.name: "visibility"
+                                onClicked: win.prefs.more.hidden = []
+                            }
+
+                            QQC.Button {
+                                text: "Reset order"
+                                icon.name: "edit-undo"
+                                onClicked: win.prefs.more.order = win.defaultMoreTools.map(t => t.key)
+                            }
+                        }
                     }
                 }
             }

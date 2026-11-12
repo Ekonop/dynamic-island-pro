@@ -388,6 +388,8 @@ Window {
         swipeHold: prefs.behaviour.swipeHoldSeconds * 1000
         openOnHover: prefs.behaviour.openOnHover
         quickHidden: L.toList(prefs.quickButtons.hidden)
+        moreHidden: L.toList(prefs.more.hidden)
+        moreOrder: L.toList(prefs.more.order)
         panelTime: prefs.panel.time
         panelDate: prefs.panel.date
         clockFormat: prefs.panel.clockFormat
