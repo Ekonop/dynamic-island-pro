@@ -399,7 +399,7 @@ Window {
         batteryState: SystemStatus.batteryState
         batteryMinutes: SystemStatus.batteryMinutes
         idleMode: prefs.idle.mode
-        glances: ({ events: prefs.idle.events, battery: prefs.idle.battery, time: prefs.idle.time, weather: prefs.idle.weather, updates: prefs.idle.updates, todo: prefs.idle.todo, meetings: prefs.show.meetings })
+        glances: ({ events: prefs.idle.events, battery: prefs.idle.battery, time: prefs.idle.time, weather: prefs.idle.weather, updates: prefs.idle.updates, todo: prefs.idle.todo, meetings: prefs.show.meetings, date: prefs.idle.date, pomodoro: prefs.idle.pomodoro })
         updates: updatesWatcher.count
         updatePackages: updatesWatcher.packages
         btDevices: btWatcher.devices

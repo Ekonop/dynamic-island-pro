@@ -683,6 +683,36 @@ Item {
             }
         }
 
+            Text {
+                objectName: "glanceDate"
+                visible: parent.kind === "clock" && !!island.glance.showDate
+                anchors.verticalCenter: parent.verticalCenter
+                text: island.glance.dateText || ""
+                color: palette.placeholderText
+                font.pixelSize: 12
+                font.weight: Font.DemiBold
+            }
+            Row {
+                visible: parent.kind === "clock" && !!island.glance.showPomodoro && island.timerActive
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 4
+                Kirigami.Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 12
+                    height: 12
+                    source: "chronometer"
+                    color: island.timerTint
+                    isMask: true
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: island.timer && island.timer.phase === "work" ? "Focus" : "Break"
+                    color: island.timerTint
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                }
+            }
+
         // Battery level as a ring at the right end; green while plugged in.
         Shape {
             id: batteryRing

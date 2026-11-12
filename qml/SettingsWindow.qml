@@ -710,6 +710,18 @@ QQC.ApplicationWindow {
                         checked: win.prefs.idle.todo
                         onToggled: win.prefs.idle.todo = checked
                     }
+                    QQC.CheckBox {
+                        visible: win.prefs.idle.mode === "glances"
+                        text: "Date"
+                        checked: win.prefs.idle.date
+                        onToggled: win.prefs.idle.date = checked
+                    }
+                    QQC.CheckBox {
+                        visible: win.prefs.idle.mode === "glances"
+                        text: "Pomodoro status"
+                        checked: win.prefs.idle.pomodoro
+                        onToggled: win.prefs.idle.pomodoro = checked
+                    }
                     QQC.ComboBox {
                         id: artPicker
                         visible: win.prefs.idle.mode === "animation"

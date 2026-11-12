@@ -15,7 +15,7 @@ QtObject {
         quickButtons: { hidden: [] },
         panel: { time: true, date: true, clockFormat: "24h", showSeconds: false },
         show: { levels: true, notifications: true, privacy: true, devices: true, meetings: true, power: true, jobs: true, zapfast: true, zapfastBubble: false },
-        idle: { mode: "glances", events: true, battery: true, time: true, weather: true, updates: false, todo: true, animateOnHoverOnly: true, clockFormat: "24h", showSeconds: false },
+        idle: { mode: "glances", events: true, battery: true, time: true, weather: true, updates: false, todo: true, date: false, pomodoro: false, animateOnHoverOnly: true, clockFormat: "24h", showSeconds: false },
         history: { save: true, days: 7, system: true, apps: true, others: true, off: [] },
         fullScreen: { levels: true, jobs: true, privacy: true, devices: true, power: true, allNotifications: false, urgent: [] }
     })
@@ -103,6 +103,8 @@ QtObject {
         property bool weather: prefs.defaults.idle.weather
         property bool updates: prefs.defaults.idle.updates
         property bool todo: prefs.defaults.idle.todo
+        property bool date: prefs.defaults.idle.date
+        property bool pomodoro: prefs.defaults.idle.pomodoro
         property bool animateOnHoverOnly: prefs.defaults.idle.animateOnHoverOnly
         property string clockFormat: prefs.defaults.idle.clockFormat
         property bool showSeconds: prefs.defaults.idle.showSeconds

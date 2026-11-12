@@ -64,11 +64,7 @@ Item {
                         to: 100
                         value: disp.brightness
                         onMoved: disp.setBrightness(Math.round(value))
-                        onValueChanged: {
-                            if (pressed) {
-                                disp.setBrightness(Math.round(value))
-                            }
-                        }
+                        onPressedChanged: if (!pressed) disp.setBrightness(Math.round(value))
                     }
 
                     Row {
@@ -155,11 +151,7 @@ Item {
                         stepSize: 100
                         value: disp.nightLightTemperature
                         onMoved: disp.setNightLightTemperature(Math.round(value))
-                        onValueChanged: {
-                            if (pressed) {
-                                disp.setNightLightTemperature(Math.round(value))
-                            }
-                        }
+                        onPressedChanged: if (!pressed) disp.setNightLightTemperature(Math.round(value))
                     }
                 }
             }
