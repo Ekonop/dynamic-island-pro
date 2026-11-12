@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.24)
-project(dynamic-island LANGUAGES CXX)
+project(dynamic-island-pro LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Gui Quick QuickTest DBus Network Widgets ShaderTools Concurrent)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Gui Quick QuickTest DBus Network Widgets ShaderTools Concurrent Qml)
 find_package(KF6CalendarCore REQUIRED)
 find_package(KF6GuiAddons REQUIRED)
 find_package(KF6Config REQUIRED)
@@ -16,19 +16,21 @@ pkg_check_modules(DBUS1 REQUIRED IMPORTED_TARGET dbus-1)
 find_package(LayerShellQt REQUIRED)
 qt_standard_project_setup(REQUIRES 6.8)
 
-qt_add_executable(dynamic-island src/main.cpp)
-qt_add_qml_module(dynamic-island
+qt_add_executable(dynamic-island-pro src/main.cpp)
+qt_add_qml_module(dynamic-island-pro
     URI Island
     SOURCES src/inputregion.h src/inputregion.cpp src/notifier.h src/notifier.cpp src/systemstatus.h src/systemstatus.cpp src/appconfig.h src/appconfig.cpp src/calendarsource.h src/calendarsource.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/notesstore.h src/notesstore.cpp src/todostore.h src/todostore.cpp src/covercolor.h src/covercolor.cpp src/blursettings.h src/blursettings.cpp src/windowactivator.h src/windowactivator.cpp src/notificationwatcher.h src/notificationwatcher.cpp src/notificationlog.h src/notificationlog.cpp src/bluetoothwatcher.h src/bluetoothwatcher.cpp src/plasmasettings.h src/plasmasettings.cpp src/camerawatcher.h src/camerawatcher.cpp src/capslockwatcher.h src/capslockwatcher.cpp src/updateswatcher.h src/updateswatcher.cpp src/jobwatcher.h src/jobwatcher.cpp src/fullscreenwatcher.h src/fullscreenwatcher.cpp src/panelshortcut.h src/panelshortcut.cpp
+            src/hardwaremonitor.h src/hardwaremonitor.cpp src/audiomaster.h src/audiomaster.cpp src/displaycontrol.h src/displaycontrol.cpp src/spotcalc.h src/spotcalc.cpp src/pomodorotimer.h src/pomodorotimer.cpp src/customscripts.h src/customscripts.cpp
     QML_FILES qml/Main.qml qml/logic.js qml/PlayerSource.qml qml/MprisPlayers.qml qml/Bars.qml qml/Island.qml qml/ControlButton.qml qml/CoverArt.qml qml/MusicPlayer.qml qml/HomePanel.qml qml/TimerModel.qml qml/TimerCard.qml qml/QuickButtons.qml qml/weather.js qml/WeatherSource.qml qml/WeatherCard.qml qml/MonthCalendar.qml qml/UpNext.qml qml/MusicCard.qml qml/Prefs.qml qml/Tape.qml qml/TimerTab.qml qml/Pill.qml qml/PixelCat.qml qml/IdleArt.qml qml/VolumeSlider.qml qml/Mixer.qml qml/SoundSource.qml qml/SettingsWindow.qml qml/ClipboardTab.qml qml/NotesTab.qml qml/AlertView.qml qml/ShelfTab.qml qml/QuickLinksTab.qml qml/ColorTab.qml qml/JobsModel.qml qml/NotificationHistory.qml qml/NotificationsTab.qml qml/TodoList.qml qml/LyricsSource.qml qml/LyricsView.qml qml/UpdatesTab.qml qml/Slide.qml qml/TourCard.qml qml/PillMenu.qml qml/PeekSeekBar.qml qml/CoverFlyer.qml qml/BluetoothDevices.qml
+              qml/HardwareHUDTab.qml qml/AudioMasterTab.qml qml/DisplayToolsTab.qml qml/SpotCalcTab.qml qml/PomodoroTab.qml qml/ScriptTilesTab.qml
 )
-target_include_directories(dynamic-island PRIVATE src)
-qt_add_resources(dynamic-island "kwin" PREFIX "/" FILES data/kwin/fullscreen.js)
-qt_add_shaders(dynamic-island "shaders" PREFIX "/" FILES shaders/aurora.frag shaders/wave.frag shaders/fireflies.frag)
-target_link_libraries(dynamic-island PRIVATE Qt6::Widgets Qt6::Quick Qt6::DBus Qt6::Network Qt6::Concurrent KF6::CalendarCore KF6::GuiAddons KF6::ConfigCore KF6::IdleTime KF6::GlobalAccel KF6::WindowSystem PkgConfig::DBUS1 LayerShellQt::Interface)
+target_include_directories(dynamic-island-pro PRIVATE src)
+qt_add_resources(dynamic-island-pro "kwin" PREFIX "/" FILES data/kwin/fullscreen.js)
+qt_add_shaders(dynamic-island-pro "shaders" PREFIX "/" FILES shaders/aurora.frag shaders/wave.frag shaders/fireflies.frag)
+target_link_libraries(dynamic-island-pro PRIVATE Qt6::Widgets Qt6::Quick Qt6::DBus Qt6::Network Qt6::Concurrent Qt6::Qml KF6::CalendarCore KF6::GuiAddons KF6::ConfigCore KF6::IdleTime KF6::GlobalAccel KF6::WindowSystem PkgConfig::DBUS1 LayerShellQt::Interface)
 
 include(GNUInstallDirs)
-install(TARGETS dynamic-island)
+install(TARGETS dynamic-island-pro)
 
 enable_testing()
 find_program(QMLTESTRUNNER qmltestrunner HINTS ${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS} /usr/lib/qt6/bin REQUIRED)
@@ -36,8 +38,8 @@ add_test(NAME qml COMMAND ${QMLTESTRUNNER} -input ${CMAKE_SOURCE_DIR}/tests -imp
 # Hidden window: the tests simulate the mouse, and a visible one pops up on screen and catches the real pointer.
 set_tests_properties(qml PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 
-configure_file(data/dynamic-island.desktop.in dynamic-island.desktop @ONLY)
-install(FILES ${CMAKE_BINARY_DIR}/dynamic-island.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+configure_file(data/dynamic-island-pro.desktop.in dynamic-island-pro.desktop @ONLY)
+install(FILES ${CMAKE_BINARY_DIR}/dynamic-island-pro.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
 find_package(Qt6 REQUIRED COMPONENTS Test)
 qt_add_executable(tst_systemstatus tests/cpp/tst_systemstatus.cpp src/systemstatus.cpp src/systemstatus.h)

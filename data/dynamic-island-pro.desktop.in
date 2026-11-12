@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Dynamic Island Pro
+Comment=10x Linux & KDE Desktop Notch: Hardware HUD, Audio Master, Display Control, Pomodoro, Spot Calculator & Quick Tools
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/dynamic-island-pro
+Icon=utilities-system-monitor
+Terminal=false
+X-KDE-autostart-after=panel
+X-KDE-DBUS-Restricted-Interfaces=org.kde.kwin.ColorPicker
+Categories=Utility;KDE;Qt;

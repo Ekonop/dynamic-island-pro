@@ -110,6 +110,12 @@ Item {
     // The tool picked from the ⋯ menu; it gets the tab slot after the divider.
     property string extraTool: "clipboard"
     readonly property var tools: [
+        { key: "hud", label: "System HUD", icon: "utilities-system-monitor" },
+        { key: "audiomaster", label: "Audio Master", icon: "audio-speakers" },
+        { key: "displaytools", label: "Display & Screen", icon: "preferences-desktop-display" },
+        { key: "pomodoro", label: "Pomodoro Focus", icon: "chronometer" },
+        { key: "spotcalc", label: "Calculator", icon: "accessories-calculator" },
+        { key: "scripts", label: "Script Tiles", icon: "utilities-terminal" },
         { key: "clipboard", label: "Clipboard", icon: "edit-paste-symbolic" },
         { key: "notes", label: "Notes", icon: "document-edit-symbolic" },
         { key: "shelf", label: "Shelf", icon: "folder-download-symbolic" },
@@ -120,9 +126,10 @@ Item {
     property bool menuOpen: false
     readonly property var tabList: [
         { key: "home", label: "Home", icon: "go-home" },
+        { key: "hud", label: "System", icon: "utilities-system-monitor" },
         { key: "music", label: "Music", icon: "media-playback-start" },
         { key: "timer", label: "Timer", icon: "chronometer" },
-        { key: "mixer", label: "Sound Mixer", icon: "view-media-equalizer" },
+        { key: "audiomaster", label: "Audio", icon: "audio-speakers" },
         ...(history && history.settings.save ? [{ key: "notifications", label: "Notifications", icon: "notifications" }] : []),
         { divider: true },
         { key: "todo", label: "To-Do", icon: "view-list-symbolic" },
@@ -131,7 +138,7 @@ Item {
     ]
     // The tabs the keyboard steps through, in order (the ⋯ menu isn't one).
     readonly property var tabKeys: tabList.filter(t => !t.divider && t.key !== "more").map(t => t.key)
-    readonly property bool wantsKeyboard: tab === "clipboard" || tab === "notes" || tab === "todo"
+    readonly property bool wantsKeyboard: tab === "clipboard" || tab === "notes" || tab === "todo" || tab === "spotcalc"
     // Home is shorter than the other tabs; the island shrinks to it. 0 means use the full height.
     readonly property real fitHeight: tab === "home" ? tabContent.y + homeTab.implicitHeight : 0
     readonly property bool typing: (clipboardTab.item && clipboardTab.item.typing) || (notesTab.item && notesTab.item.typing)
@@ -579,6 +586,42 @@ Item {
                 }
                 clearDone: () => panel.todos.clearDone()
             }
+        }
+        Loader {
+            objectName: "hudTab"
+            anchors.fill: parent
+            active: panel.tab === "hud"
+            sourceComponent: HardwareHUDTab {}
+        }
+        Loader {
+            objectName: "audioMasterTab"
+            anchors.fill: parent
+            active: panel.tab === "audiomaster"
+            sourceComponent: AudioMasterTab {}
+        }
+        Loader {
+            objectName: "displayToolsTab"
+            anchors.fill: parent
+            active: panel.tab === "displaytools"
+            sourceComponent: DisplayToolsTab {}
+        }
+        Loader {
+            objectName: "pomodoroTab"
+            anchors.fill: parent
+            active: panel.tab === "pomodoro"
+            sourceComponent: PomodoroTab {}
+        }
+        Loader {
+            objectName: "spotCalcTab"
+            anchors.fill: parent
+            active: panel.tab === "spotcalc"
+            sourceComponent: SpotCalcTab {}
+        }
+        Loader {
+            objectName: "scriptTilesTab"
+            anchors.fill: parent
+            active: panel.tab === "scripts"
+            sourceComponent: ScriptTilesTab {}
         }
     }
 
