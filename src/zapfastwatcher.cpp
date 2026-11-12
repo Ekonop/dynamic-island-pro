@@ -1,7 +1,5 @@
 #include "zapfastwatcher.h"
 
-#include "zapfastbubble.h"
-
 #include <QApplication>
 #include <QSocketNotifier>
 #include <QString>
@@ -68,12 +66,16 @@ ZapfastWatcher::ZapfastWatcher(QObject *parent)
 
 ZapfastWatcher::~ZapfastWatcher()
 {
+    if (m_notifier) {
+        delete m_notifier;
+        m_notifier = nullptr;
+    }
     if (m_conn) {
         dbus_connection_close(m_conn);
         dbus_connection_unref(m_conn);
+        m_conn = nullptr;
     }
 }
-
 bool ZapfastWatcher::isZapfast(const QString &appName, const QString &desktopEntry, const QString &origin)
 {
     const QString a = appName.toLower();
@@ -206,12 +208,4 @@ void ZapfastWatcher::handle(DBusMessage *message)
     const QString text = b.value(QStringLiteral("text")).toString();
 
     Q_EMIT bubbleReceived(sender, text);
-
-    // Pop the bubble out on screen.
-    if (QApplication::instance()) {
-        static ZapfastBubble *bubble = nullptr;
-        if (!bubble)
-            bubble = new ZapfastBubble();
-        bubble->showMessage(sender, text);
-    }
 }

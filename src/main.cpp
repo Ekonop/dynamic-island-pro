@@ -25,7 +25,7 @@ int main(int argc, char *argv[])
     auto *layer = LayerShellQt::Window::get(window);
     // KWin maps unknown scopes to a normal window, which Show Desktop hides.
     layer->setScope(QStringLiteral("dock"));
-    layer->setLayer(LayerShellQt::Window::LayerTop);
+    layer->setLayer(LayerShellQt::Window::LayerOverlay);
     layer->setAnchors(LayerShellQt::Window::AnchorTop);
     // -1 ignores other docks' reserved space, so a top panel doesn't push the island below it.
     layer->setExclusiveZone(-1);

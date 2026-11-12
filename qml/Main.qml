@@ -91,8 +91,21 @@ Window {
             if (!prefs.show.notifications)
                 return
             PlasmaSettings.hidePopupsFor(n.desktopEntry)
+            if (prefs.show.zapfast && (String(n.desktopEntry).toLowerCase().indexOf("zapfast") !== -1 || String(n.appName).toLowerCase().indexOf("zapfast") !== -1))
+                return
             if (!island.open && !SystemStatus.dndActive(fullScreen.active))
                 root.alert(Object.assign({ kind: "notification" }, n), 5000)
+        }
+    }
+
+    ZapfastWatcher {
+        id: zapfastWatcher
+        enabled: prefs.show.zapfast
+        onBubbleReceived: (sender, text) => {
+            if (!prefs.show.zapfast)
+                return
+            if (!island.open && !SystemStatus.dndActive(fullScreen.active))
+                root.queueAlert({ kind: "zapfast", title: sender, body: text }, 5000)
         }
     }
 

@@ -117,6 +117,6 @@ add_test(NAME cpp_pomodoro COMMAND tst_pomodoro)
 
 qt_add_executable(tst_zapfast tests/cpp/tst_zapfast.cpp src/zapfastwatcher.cpp src/zapfastwatcher.h src/zapfastbubble.cpp src/zapfastbubble.h)
 target_include_directories(tst_zapfast PRIVATE src)
-target_link_libraries(tst_zapfast PRIVATE Qt6::Test Qt6::Gui Qt6::Widgets Qt6::DBus Qt6::Qml PkgConfig::DBUS1)
+target_link_libraries(tst_zapfast PRIVATE Qt6::Test Qt6::Gui Qt6::Widgets Qt6::DBus Qt6::Qml PkgConfig::DBUS1 LayerShellQt::Interface)
 add_test(NAME cpp_zapfast COMMAND tst_zapfast)
 set_tests_properties(cpp_zapfast PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)

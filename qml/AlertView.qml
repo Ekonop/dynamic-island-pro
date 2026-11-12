@@ -17,11 +17,16 @@ Item {
     anchors.fill: parent
     opacity: shown ? 1 : 0
     visible: opacity > 0
+    scale: shown ? 1.0 : (view.a.kind === "zapfast" ? 0.82 : 1.0)
+    transformOrigin: Item.Center
     Behavior on opacity {
         SequentialAnimation {
             PauseAnimation { duration: view.shown ? 90 : 0 }
             NumberAnimation { duration: view.shown ? 180 : 90 }
         }
+    }
+    Behavior on scale {
+        NumberAnimation { duration: view.shown ? 220 : 120; easing.type: Easing.OutBack }
     }
 
     Row {
@@ -194,6 +199,47 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: view.buttonClicked(modelData.key)
                 }
+            }
+        }
+    }
+
+    Row {
+        objectName: "zapfastAlert"
+        visible: view.a.kind === "zapfast"
+        anchors.fill: parent
+        anchors.margins: 14
+        anchors.topMargin: 12
+        spacing: 10
+        Kirigami.Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 28
+            height: 28
+            source: "mail-message-new"
+            fallback: "chat-message-new"
+            color: palette.windowText
+            isMask: true
+        }
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - 28 - 10
+            spacing: 2
+            Text {
+                objectName: "zapfastSender"
+                width: parent.width
+                text: view.a.title || ""
+                color: palette.windowText
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+                elide: Text.ElideRight
+            }
+            Text {
+                objectName: "zapfastText"
+                width: parent.width
+                text: view.a.body || ""
+                color: palette.placeholderText
+                font.pixelSize: 12
+                elide: Text.ElideRight
+                visible: text !== ""
             }
         }
     }
