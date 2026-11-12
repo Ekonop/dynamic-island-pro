@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QStandardPaths>
 #include <QTextStream>
 
 using namespace Qt::StringLiterals;
@@ -42,13 +43,35 @@ void HardwareMonitor::setKeepAwake(bool on)
     m_keepAwake = on;
     Q_EMIT keepAwakeChanged();
 
+    QString keepAwakeCmd = QStandardPaths::findExecutable(u"keep-awake-mode"_s);
+    if (keepAwakeCmd.isEmpty()) {
+        const QString homeBin = QDir::homePath() + u"/.local/bin/keep-awake-mode"_s;
+        if (QFile::exists(homeBin)) {
+            keepAwakeCmd = homeBin;
+        }
+    }
+
     if (on) {
         m_powerProfile = QStringLiteral("keep-awake");
         Q_EMIT powerProfileChanged();
-        QProcess::startDetached(QStringLiteral("keep-awake-mode"), {QStringLiteral("on")});
+        if (!keepAwakeCmd.isEmpty()) {
+            QProcess::startDetached(keepAwakeCmd, {QStringLiteral("on")});
+        }
     } else {
-        readPowerProfile();
-        QProcess::startDetached(QStringLiteral("keep-awake-mode"), {QStringLiteral("off")});
+        if (!keepAwakeCmd.isEmpty()) {
+            QProcess::startDetached(keepAwakeCmd, {QStringLiteral("off")});
+        }
+        QDBusInterface pds(QStringLiteral("net.hadess.PowerProfiles"),
+                           QStringLiteral("/net/hadess/PowerProfiles"),
+                           QStringLiteral("org.freedesktop.DBus.Properties"),
+                           QDBusConnection::systemBus());
+        if (pds.isValid()) {
+            QDBusReply<QDBusVariant> reply = pds.call(u"Get"_s, u"net.hadess.PowerProfiles"_s, u"ActiveProfile"_s);
+            if (reply.isValid()) {
+                m_powerProfile = reply.value().variant().toString();
+                Q_EMIT powerProfileChanged();
+            }
+        }
     }
 }
 

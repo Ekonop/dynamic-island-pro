@@ -20,7 +20,7 @@ qt_add_executable(dynamic-island-pro src/main.cpp)
 qt_add_qml_module(dynamic-island-pro
     URI Island
     SOURCES src/inputregion.h src/inputregion.cpp src/notifier.h src/notifier.cpp src/systemstatus.h src/systemstatus.cpp src/appconfig.h src/appconfig.cpp src/calendarsource.h src/calendarsource.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/notesstore.h src/notesstore.cpp src/todostore.h src/todostore.cpp src/covercolor.h src/covercolor.cpp src/blursettings.h src/blursettings.cpp src/windowactivator.h src/windowactivator.cpp src/notificationwatcher.h src/notificationwatcher.cpp src/notificationlog.h src/notificationlog.cpp src/bluetoothwatcher.h src/bluetoothwatcher.cpp src/plasmasettings.h src/plasmasettings.cpp src/camerawatcher.h src/camerawatcher.cpp src/capslockwatcher.h src/capslockwatcher.cpp src/updateswatcher.h src/updateswatcher.cpp src/jobwatcher.h src/jobwatcher.cpp src/fullscreenwatcher.h src/fullscreenwatcher.cpp src/panelshortcut.h src/panelshortcut.cpp
-            src/hardwaremonitor.h src/hardwaremonitor.cpp src/audiomaster.h src/audiomaster.cpp src/displaycontrol.h src/displaycontrol.cpp src/spotcalc.h src/spotcalc.cpp src/pomodorotimer.h src/pomodorotimer.cpp src/customscripts.h src/customscripts.cpp
+            src/hardwaremonitor.h src/hardwaremonitor.cpp src/audiomaster.h src/audiomaster.cpp src/displaycontrol.h src/displaycontrol.cpp src/spotcalc.h src/spotcalc.cpp src/pomodorotimer.h src/pomodorotimer.cpp src/customscripts.h src/customscripts.cpp src/zapfastbubble.h src/zapfastbubble.cpp src/zapfastwatcher.h src/zapfastwatcher.cpp
     QML_FILES qml/Main.qml qml/logic.js qml/PlayerSource.qml qml/MprisPlayers.qml qml/Bars.qml qml/Island.qml qml/ControlButton.qml qml/CoverArt.qml qml/MusicPlayer.qml qml/HomePanel.qml qml/TimerModel.qml qml/TimerCard.qml qml/QuickButtons.qml qml/weather.js qml/WeatherSource.qml qml/WeatherCard.qml qml/MonthCalendar.qml qml/UpNext.qml qml/MusicCard.qml qml/Prefs.qml qml/Tape.qml qml/TimerTab.qml qml/Pill.qml qml/PixelCat.qml qml/IdleArt.qml qml/VolumeSlider.qml qml/Mixer.qml qml/SoundSource.qml qml/SettingsWindow.qml qml/ClipboardTab.qml qml/NotesTab.qml qml/AlertView.qml qml/ShelfTab.qml qml/QuickLinksTab.qml qml/ColorTab.qml qml/JobsModel.qml qml/NotificationHistory.qml qml/NotificationsTab.qml qml/TodoList.qml qml/LyricsSource.qml qml/LyricsView.qml qml/UpdatesTab.qml qml/Slide.qml qml/TourCard.qml qml/PillMenu.qml qml/PeekSeekBar.qml qml/CoverFlyer.qml qml/BluetoothDevices.qml
               qml/HardwareHUDTab.qml qml/AudioMasterTab.qml qml/DisplayToolsTab.qml qml/SpotCalcTab.qml qml/PomodoroTab.qml qml/ScriptTilesTab.qml
 )
@@ -114,3 +114,9 @@ target_include_directories(tst_pomodoro PRIVATE src)
 target_link_libraries(tst_pomodoro PRIVATE Qt6::Test Qt6::Qml)
 add_test(NAME cpp_pomodoro COMMAND tst_pomodoro)
 
+
+qt_add_executable(tst_zapfast tests/cpp/tst_zapfast.cpp src/zapfastwatcher.cpp src/zapfastwatcher.h src/zapfastbubble.cpp src/zapfastbubble.h)
+target_include_directories(tst_zapfast PRIVATE src)
+target_link_libraries(tst_zapfast PRIVATE Qt6::Test Qt6::Gui Qt6::Widgets Qt6::DBus Qt6::Qml PkgConfig::DBUS1)
+add_test(NAME cpp_zapfast COMMAND tst_zapfast)
+set_tests_properties(cpp_zapfast PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)

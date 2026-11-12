@@ -373,30 +373,68 @@ function toList(value) {
 }
 
 // What the idle pill shows, most urgent first: an event starting within 30 minutes,
-// low battery, then the time and weather the user chose, plus the pending update count when there is one.
+// low battery, then the time, date, weather, telemetry the user chose, plus the pending update count when there is one.
 function idleGlance(o) {
+    const show = o.show || {}
     const ev = o.event
-    if (o.show.events && ev && !ev.allDay) {
+    if (show.events && ev && !ev.allDay) {
         const start = new Date(ev.start)
         const mins = Math.ceil((start - o.now) / 60000)
         if (new Date(ev.end) > o.now && mins <= 30)
             return { kind: "event", title: ev.title, detail: mins <= 0 ? "now" : "in " + mins + " min", link: ev.link || "" }
     }
-    if (o.show.battery && o.battery >= 0 && o.battery <= 15 && !o.charging)
+    if (show.battery && o.battery >= 0 && o.battery <= 15 && !o.charging)
         return { kind: "batteryLow", title: o.battery + "%", detail: "plug in" }
     const low = lowDevice(o.devices)
-    if (o.show.battery && low)
+    if (show.battery && low)
         return { kind: "deviceLow", title: low.name, detail: low.battery + "%", icon: low.icon || "bluetooth" }
-    if (o.show.todo !== false && o.todo && o.todo.text)
+    if (show.todo !== false && o.todo && o.todo.text)
         return { kind: "todo", id: o.todo.id, title: o.todo.text, detail: "" }
-    const showTime = !!o.show.time
-    const showWeather = !!o.show.weather && !isNaN(o.temperature)
-    const showBattery = !!o.show.battery && o.battery >= 0
-    if (!showTime && !showWeather && !showBattery)
+
+    const showTime = show.time !== false
+    const showWeather = !!show.weather && !isNaN(o.temperature)
+    const showBattery = !!show.battery && o.battery >= 0
+    const showDate = !!show.date
+    const showCpuRam = !!show.cpuRam
+    const showKeepAwake = !!show.keepAwake
+    const showPomodoro = !!show.pomodoro
+
+    if (!showTime && !showWeather && !showBattery && !showDate && !showCpuRam && !showKeepAwake && !showPomodoro)
         return { kind: "none" }
-    const time = String(o.now.getHours()).padStart(2, "0") + ":" + String(o.now.getMinutes()).padStart(2, "0")
-    const updates = o.show.updates && o.updates > 0 ? o.updates : 0
-    return { kind: "clock", time: time, showTime: showTime, showWeather: showWeather, showBattery: showBattery, updates: updates }
+
+    const hours = o.now.getHours()
+    const mins = String(o.now.getMinutes()).padStart(2, "0")
+    const secs = String(o.now.getSeconds()).padStart(2, "0")
+    let timeStr = ""
+    if (o.clockFormat === "12h") {
+        const h12 = hours % 12 || 12
+        timeStr = h12 + ":" + mins
+        if (o.showSeconds)
+            timeStr += ":" + secs
+        timeStr += (hours >= 12 ? " PM" : " AM")
+    } else {
+        timeStr = String(hours).padStart(2, "0") + ":" + mins
+        if (o.showSeconds)
+            timeStr += ":" + secs
+    }
+
+    const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    const dateStr = DAYS[o.now.getDay()] + " " + o.now.getDate() + " " + MONTHS[o.now.getMonth()]
+    const updates = show.updates && o.updates > 0 ? o.updates : 0
+
+    return {
+        kind: "clock",
+        time: timeStr,
+        showTime: showTime,
+        showWeather: showWeather,
+        showBattery: showBattery,
+        showDate: showDate,
+        dateText: dateStr,
+        showCpuRam: showCpuRam,
+        showKeepAwake: showKeepAwake,
+        showPomodoro: showPomodoro,
+        updates: updates
+    }
 }
 
 // "Ryzen HD Audio Controller Speaker" → "Speaker": the port name when the device name ends with it.

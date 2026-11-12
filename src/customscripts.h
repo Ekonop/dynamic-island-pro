@@ -29,6 +29,9 @@ public:
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void openScriptsFolder();
     Q_INVOKABLE void createSampleScript();
+    Q_INVOKABLE bool createCustomScript(const QString &fileName, const QString &content);
+    Q_INVOKABLE bool deleteCustomScript(const QString &fileName);
+    Q_INVOKABLE void runTileAction(const QString &command);
 
 Q_SIGNALS:
     void tilesChanged();

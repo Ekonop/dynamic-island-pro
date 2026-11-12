@@ -3,6 +3,8 @@
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
 
+#include "zapfastwatcher.h"
+
 int main(int argc, char *argv[])
 {
     // QApplication, not QGuiApplication: the settings window uses the desktop style, which needs QtWidgets.
@@ -30,6 +32,10 @@ int main(int argc, char *argv[])
     layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
     layer->setMargins({0, 0, 0, 0});
     window->show();
+
+    // Watch ZapFast incoming messages and pop them out as a bubble.
+    auto *zapfast = new ZapfastWatcher(&app);
+    zapfast->setEnabled(true);
 
     return app.exec();
 }
