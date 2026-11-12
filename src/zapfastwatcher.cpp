@@ -1,5 +1,7 @@
 #include "zapfastwatcher.h"
 
+#include "zapfastbubble.h"
+
 #include <QApplication>
 #include <QSocketNotifier>
 #include <QString>
@@ -208,4 +210,14 @@ void ZapfastWatcher::handle(DBusMessage *message)
     const QString text = b.value(QStringLiteral("text")).toString();
 
     Q_EMIT bubbleReceived(sender, text);
+}
+
+void ZapfastWatcher::showBubble(const QString &sender, const QString &text)
+{
+    if (!QApplication::instance())
+        return;
+    static ZapfastBubble *bubble = nullptr;
+    if (!bubble)
+        bubble = new ZapfastBubble();
+    bubble->showMessage(sender, text);
 }

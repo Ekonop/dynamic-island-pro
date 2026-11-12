@@ -114,6 +114,10 @@ Window {
         onBubbleReceived: (sender, text) => {
             if (!prefs.show.zapfast)
                 return
+            if (prefs.show.zapfastBubble) {
+                zapfastWatcher.showBubble(sender, text)
+                return
+            }
             if (!island.open && !SystemStatus.dndActive(fullScreen.active))
                 root.queueAlert({ kind: "zapfast", title: sender, body: text }, 5000)
         }

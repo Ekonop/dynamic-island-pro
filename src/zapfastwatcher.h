@@ -31,6 +31,9 @@ public:
     // Builds a bubble payload map {sender, text} from a notification's parts.
     static QVariantMap makeBubble(const QString &appName, const QString &title, const QString &body);
 
+    // Show the floating bubble (used when the user prefers bubbles over island alerts).
+    Q_INVOKABLE void showBubble(const QString &sender, const QString &text);
+
 Q_SIGNALS:
     void enabledChanged();
     void bubbleReceived(const QString &sender, const QString &text);

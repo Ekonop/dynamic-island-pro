@@ -14,7 +14,7 @@ QtObject {
         weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false },
         quickButtons: { hidden: [] },
         panel: { time: true, date: true, clockFormat: "24h", showSeconds: false },
-        show: { levels: true, notifications: true, privacy: true, devices: true, meetings: true, power: true, jobs: true, zapfast: true },
+        show: { levels: true, notifications: true, privacy: true, devices: true, meetings: true, power: true, jobs: true, zapfast: true, zapfastBubble: false },
         idle: { mode: "glances", events: true, battery: true, time: true, weather: true, updates: false, todo: true, animateOnHoverOnly: true, clockFormat: "24h", showSeconds: false },
         history: { save: true, days: 7, system: true, apps: true, others: true, off: [] },
         fullScreen: { levels: true, jobs: true, privacy: true, devices: true, power: true, allNotifications: false, urgent: [] }
@@ -120,6 +120,7 @@ QtObject {
         property bool power: prefs.defaults.show.power
         property bool jobs: prefs.defaults.show.jobs
         property bool zapfast: prefs.defaults.show.zapfast
+        property bool zapfastBubble: prefs.defaults.show.zapfastBubble
     }
 
     // Notification history. off holds the keys of apps switched off. known is JSON text of the apps

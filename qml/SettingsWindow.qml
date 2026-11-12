@@ -483,7 +483,8 @@ QQC.ApplicationWindow {
                             { key: "meetings", label: "Join button for meetings" },
                             { key: "power", label: "Charger plugged in or out" },
                             { key: "jobs", label: "Downloads and file copies" },
-                            { key: "zapfast", label: "ZapFast quick message preview bubbles" }
+                            { key: "zapfast", label: "ZapFast quick message preview bubbles" },
+                            { key: "zapfastBubble", label: "Use floating bubble (instead of island alert)" }
                         ]
                         delegate: QQC.CheckBox {
                             required property var modelData
