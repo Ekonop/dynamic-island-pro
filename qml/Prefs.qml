@@ -14,7 +14,7 @@ QtObject {
         weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false },
         quickButtons: { hidden: [] },
         more: {
-            order: ["clipboard", "notes", "shelf", "links", "color", "hud", "audiomaster", "displaytools", "pomodoro", "spotcalc", "scripts"],
+            order: ["clipboard", "notes", "shelf", "links", "color", "hud", "audiomaster", "displaytools", "pomodoro", "spotcalc", "scripts", "iphone"],
             hidden: [],
             defaultTool: "clipboard"
         },

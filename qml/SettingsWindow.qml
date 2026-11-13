@@ -26,6 +26,25 @@ QQC.ApplicationWindow {
     // The island is a layer-shell surface, which can't parent a normal window.
     transientParent: null
 
+    // Premium dark "blackout" treatment for the settings UI.
+    color: "#07080b"
+    palette.window: "#07080b"
+    palette.windowText: "#edf0f7"
+    palette.base: "#0d1017"
+    palette.alternateBase: "#121723"
+    palette.text: "#edf0f7"
+    palette.button: "#171c28"
+    palette.buttonText: "#edf0f7"
+    palette.brightText: "#ffffff"
+    palette.highlight: "#5b8cff"
+    palette.highlightedText: "#ffffff"
+    palette.placeholderText: "#8a93a8"
+    palette.mid: "#273043"
+    palette.dark: "#040507"
+    palette.light: "#2e3850"
+    palette.toolTipBase: "#121723"
+    palette.toolTipText: "#edf0f7"
+
     readonly property var calendarUrls: L.toList(prefs.calendar.icsUrls)
     readonly property var disabledUrls: L.toList(prefs.calendar.disabled)
     readonly property var hiddenButtons: L.toList(prefs.quickButtons.hidden)
@@ -44,7 +63,8 @@ QQC.ApplicationWindow {
         { key: "displaytools", label: "Display & Screen", icon: "preferences-desktop-display", description: "Screen brightness, Night Light warmth & screenshots" },
         { key: "pomodoro", label: "Pomodoro Focus", icon: "chronometer", description: "Focus work sessions and break intervals" },
         { key: "spotcalc", label: "Calculator", icon: "accessories-calculator", description: "Quick math, unit conversions & programmer bases" },
-        { key: "scripts", label: "Script Tiles", icon: "utilities-terminal", description: "Custom executable user script widgets" }
+        { key: "scripts", label: "Script Tiles", icon: "utilities-terminal", description: "Custom executable user script widgets" },
+        { key: "iphone", label: "iPhone", icon: "phone-apple", description: "iPhone battery, AirPlay mirroring & actions" }
     ]
     readonly property var hiddenMoreTools: L.toList(prefs.more.hidden)
     readonly property var orderedMoreTools: {
@@ -517,8 +537,7 @@ QQC.ApplicationWindow {
                             { key: "meetings", label: "Join button for meetings" },
                             { key: "power", label: "Charger plugged in or out" },
                             { key: "jobs", label: "Downloads and file copies" },
-                            { key: "zapfast", label: "ZapFast quick message preview bubbles" },
-                            { key: "zapfastBubble", label: "Use floating bubble (instead of island alert)" }
+                            { key: "zapfast", label: "ZapFast messages" }
                         ]
                         delegate: QQC.CheckBox {
                             required property var modelData
@@ -528,6 +547,20 @@ QQC.ApplicationWindow {
                             checked: win.prefs.show[modelData.key]
                             onToggled: win.prefs.show[modelData.key] = checked
                         }
+                    }
+                    QQC.CheckBox {
+                        objectName: "zapfastCloud"
+                        text: "Show ZapFast as notch cloud (instead of island alert)"
+                        enabled: win.prefs.show.zapfast
+                        checked: win.prefs.show.zapfastBubble
+                        onToggled: win.prefs.show.zapfastBubble = checked
+                    }
+                    QQC.Label {
+                        Layout.maximumWidth: 420
+                        wrapMode: Text.WordWrap
+                        opacity: 0.7
+                        font: Kirigami.Theme.smallFont
+                        text: "When enabled, ZapFast notifications appear as a cloud forming from the notch (only while the panel is closed) and the island notification alert is suppressed."
                     }
 
                     // What still comes in front of a full-screen game or film.
@@ -1247,8 +1280,22 @@ QQC.ApplicationWindow {
                         level: 3
                     }
 
+                    QQC.Switch {
+                        Kirigami.FormData.label: "Live monitoring:"
+                        text: "Keep hardware telemetry active in the background"
+                        checked: typeof HardwareMonitor !== "undefined" ? HardwareMonitor.activeMode : false
+                        onToggled: if (typeof HardwareMonitor !== "undefined") HardwareMonitor.activeMode = checked
+                    }
+
+                    QQC.Switch {
+                        Kirigami.FormData.label: "Keep awake:"
+                        text: "Prevent screen sleep / idle suspend while enabled"
+                        checked: typeof HardwareMonitor !== "undefined" ? HardwareMonitor.keepAwake : false
+                        onToggled: if (typeof HardwareMonitor !== "undefined") HardwareMonitor.keepAwake = checked
+                    }
+
                     QQC.ComboBox {
-                        Kirigami.FormData.label: "Default Power Profile:"
+                        Kirigami.FormData.label: "Power profile:"
                         model: ["performance", "balanced", "power-saver", "keep-awake"]
                         currentIndex: {
                             if (typeof HardwareMonitor !== "undefined") {
@@ -1258,16 +1305,62 @@ QQC.ApplicationWindow {
                             return 1
                         }
                         onActivated: index => {
-                            if (typeof HardwareMonitor !== "undefined") {
+                            if (typeof HardwareMonitor !== "undefined")
                                 HardwareMonitor.setPowerProfile(model[index])
-                            }
+                        }
+                    }
+
+                    RowLayout {
+                        Kirigami.FormData.label: "System snapshot:"
+                        QQC.Label {
+                            text: typeof HardwareMonitor !== "undefined"
+                                  ? ("CPU " + Math.round(HardwareMonitor.cpuUsage) + "% · RAM " + Math.round(HardwareMonitor.ramPercent) + "% · " + HardwareMonitor.uptimeFormatted)
+                                  : "Hardware monitor unavailable"
+                            opacity: 0.85
+                            elide: Text.ElideRight
+                            Layout.maximumWidth: 360
+                        }
+                        QQC.Button {
+                            text: "Refresh"
+                            icon.name: "view-refresh"
+                            onClicked: if (typeof HardwareMonitor !== "undefined") HardwareMonitor.refresh()
                         }
                     }
 
                     QQC.Label {
-                        text: "Selecting 'keep-awake' prevents screen sleep and idle sleep hooks."
+                        Layout.maximumWidth: 440
+                        wrapMode: Text.WordWrap
+                        opacity: 0.75
+                        font: Kirigami.Theme.smallFont
+                        text: typeof HardwareMonitor !== "undefined"
+                              ? ("Load " + HardwareMonitor.loadAverage
+                                 + " · Processes " + HardwareMonitor.processCount
+                                 + " · Net ↓ " + HardwareMonitor.netDownloadFormatted + " ↑ " + HardwareMonitor.netUploadFormatted
+                                 + " · Disk ↓ " + HardwareMonitor.diskReadMbps.toFixed(1) + " MB/s ↑ " + HardwareMonitor.diskWriteMbps.toFixed(1) + " MB/s")
+                              : ""
+                        visible: typeof HardwareMonitor !== "undefined"
+                    }
+
+                    QQC.Label {
+                        Layout.maximumWidth: 420
+                        wrapMode: Text.WordWrap
                         opacity: 0.7
                         font: Kirigami.Theme.smallFont
+                        text: "Use the Hardware HUD tool in the panel for live per-core/GPU/network graphs. Advanced actions below affect the system immediately."
+                    }
+
+                    RowLayout {
+                        Kirigami.FormData.label: "Quick actions:"
+                        QQC.Button {
+                            text: "Lock screen"
+                            icon.name: "system-lock-screen"
+                            onClicked: if (typeof HardwareMonitor !== "undefined") HardwareMonitor.lockScreen()
+                        }
+                        QQC.Button {
+                            text: "Drop caches"
+                            icon.name: "edit-clear-all"
+                            onClicked: if (typeof HardwareMonitor !== "undefined") HardwareMonitor.dropCaches()
+                        }
                     }
 
                     Kirigami.Heading {
@@ -1276,21 +1369,71 @@ QQC.ApplicationWindow {
                     }
 
                     RowLayout {
-                        Kirigami.FormData.label: "Work duration:"
+                        Kirigami.FormData.label: "Durations:"
+                        QQC.Label { text: "Work"; opacity: 0.8 }
                         QQC.SpinBox {
-                            from: 1; to: 120; value: typeof PomodoroTimer !== "undefined" ? PomodoroTimer.workMinutes : 25
-                            onValueModified: if (typeof PomodoroTimer !== "undefined") PomodoroTimer.setDurations(value, 5, 15)
+                            id: pomoWork
+                            from: 1; to: 180
+                            value: typeof PomodoroTimer !== "undefined" ? PomodoroTimer.workMinutes : 25
+                            onValueModified: if (typeof PomodoroTimer !== "undefined") PomodoroTimer.setDurations(value, pomoShort.value, pomoLong.value)
                         }
-                        QQC.Label { text: "minutes" }
+                        QQC.Label { text: "Short"; opacity: 0.8 }
+                        QQC.SpinBox {
+                            id: pomoShort
+                            from: 1; to: 60
+                            value: typeof PomodoroTimer !== "undefined" ? PomodoroTimer.shortBreakMinutes : 5
+                            onValueModified: if (typeof PomodoroTimer !== "undefined") PomodoroTimer.setDurations(pomoWork.value, value, pomoLong.value)
+                        }
+                        QQC.Label { text: "Long"; opacity: 0.8 }
+                        QQC.SpinBox {
+                            id: pomoLong
+                            from: 1; to: 120
+                            value: typeof PomodoroTimer !== "undefined" ? PomodoroTimer.longBreakMinutes : 15
+                            onValueModified: if (typeof PomodoroTimer !== "undefined") PomodoroTimer.setDurations(pomoWork.value, pomoShort.value, value)
+                        }
+                        QQC.Label { text: "min" }
                     }
 
                     RowLayout {
-                        Kirigami.FormData.label: "Short break:"
-                        QQC.SpinBox {
-                            from: 1; to: 60; value: typeof PomodoroTimer !== "undefined" ? PomodoroTimer.shortBreakMinutes : 5
-                            onValueModified: if (typeof PomodoroTimer !== "undefined") PomodoroTimer.setDurations(25, value, 15)
+                        Kirigami.FormData.label: "Status:"
+                        QQC.Label {
+                            text: typeof PomodoroTimer !== "undefined"
+                                  ? (PomodoroTimer.formattedTime + " · " + PomodoroTimer.mode
+                                     + (PomodoroTimer.running ? " (running)" : PomodoroTimer.paused ? " (paused)" : " (stopped)")
+                                     + " · " + PomodoroTimer.completedToday + " today")
+                                  : "Pomodoro unavailable"
+                            opacity: 0.85
+                            elide: Text.ElideRight
+                            Layout.maximumWidth: 360
                         }
-                        QQC.Label { text: "minutes" }
+                    }
+
+                    RowLayout {
+                        Kirigami.FormData.label: "Controls:"
+                        QQC.Button {
+                            text: "Start"
+                            icon.name: "media-playback-start"
+                            onClicked: if (typeof PomodoroTimer !== "undefined") PomodoroTimer.start()
+                        }
+                        QQC.Button {
+                            text: typeof PomodoroTimer !== "undefined" && PomodoroTimer.paused ? "Resume" : "Pause"
+                            icon.name: typeof PomodoroTimer !== "undefined" && PomodoroTimer.paused ? "media-playback-start" : "media-playback-pause"
+                            onClicked: {
+                                if (typeof PomodoroTimer === "undefined") return
+                                if (PomodoroTimer.paused) PomodoroTimer.resume()
+                                else if (PomodoroTimer.running) PomodoroTimer.pause()
+                            }
+                        }
+                        QQC.Button {
+                            text: "Skip"
+                            icon.name: "media-skip-forward"
+                            onClicked: if (typeof PomodoroTimer !== "undefined") PomodoroTimer.skip()
+                        }
+                        QQC.Button {
+                            text: "Reset"
+                            icon.name: "view-refresh"
+                            onClicked: if (typeof PomodoroTimer !== "undefined") PomodoroTimer.reset()
+                        }
                     }
 
                     Kirigami.Heading {
@@ -1298,8 +1441,16 @@ QQC.ApplicationWindow {
                         level: 3
                     }
 
+                    SliderRow {
+                        Kirigami.FormData.label: "Brightness:"
+                        from: 1; to: 100; suffix: "%"
+                        value: typeof DisplayControl !== "undefined" ? DisplayControl.brightness : 100
+                        onMoved: v => { if (typeof DisplayControl !== "undefined") DisplayControl.brightness = v }
+                    }
+
                     QQC.Switch {
-                        Kirigami.FormData.label: "KWin Night Light:"
+                        Kirigami.FormData.label: "Night Light:"
+                        enabled: typeof DisplayControl !== "undefined" ? DisplayControl.nightLightAvailable : false
                         checked: typeof DisplayControl !== "undefined" ? DisplayControl.nightLightRunning : false
                         onToggled: if (typeof DisplayControl !== "undefined") DisplayControl.toggleNightLight()
                     }
@@ -1309,32 +1460,138 @@ QQC.ApplicationWindow {
                         enabled: typeof DisplayControl !== "undefined" && DisplayControl.nightLightRunning
                         from: 2500; to: 6500; suffix: " K"
                         value: typeof DisplayControl !== "undefined" ? DisplayControl.nightLightTemperature : 4500
-                        onMoved: v => {
-                            if (typeof DisplayControl !== "undefined") {
-                                DisplayControl.setNightLightTemperature(v)
-                            }
+                        onMoved: v => { if (typeof DisplayControl !== "undefined") DisplayControl.nightLightTemperature = v }
+                    }
+
+                    RowLayout {
+                        Kirigami.FormData.label: "Capture:"
+                        QQC.Button { text: "Area"; icon.name: "select-rectangular"; onClicked: if (typeof DisplayControl !== "undefined") DisplayControl.captureArea() }
+                        QQC.Button { text: "Window"; icon.name: "window"; onClicked: if (typeof DisplayControl !== "undefined") DisplayControl.captureWindow() }
+                        QQC.Button { text: "Screen"; icon.name: "monitor"; onClicked: if (typeof DisplayControl !== "undefined") DisplayControl.captureFullscreen() }
+                        QQC.Button { text: "Record"; icon.name: "media-record"; onClicked: if (typeof DisplayControl !== "undefined") DisplayControl.recordScreen() }
+                    }
+
+                    RowLayout {
+                        Kirigami.FormData.label: "Color picker:"
+                        QQC.Button {
+                            text: "Pick color"
+                            icon.name: "color-picker"
+                            onClicked: if (typeof DisplayControl !== "undefined") DisplayControl.pickColor()
+                        }
+                        QQC.Label {
+                            text: typeof DisplayControl !== "undefined" ? ("Last: " + DisplayControl.lastPickedColor) : ""
+                            opacity: 0.8
                         }
                     }
 
                     Kirigami.Heading {
-                        text: "Audio Master & Per-App Mixer"
+                        text: "Audio Master & Mixer"
+                        level: 3
+                    }
+
+                    QQC.ComboBox {
+                        Kirigami.FormData.label: "Output device:"
+                        model: typeof AudioMaster !== "undefined" ? AudioMaster.sinks : []
+                        textRole: "description"
+                        valueRole: "name"
+                        currentIndex: {
+                            if (typeof AudioMaster === "undefined") return -1
+                            for (let i = 0; i < model.length; i++)
+                                if (model[i].name === AudioMaster.defaultSink) return i
+                            return -1
+                        }
+                        onActivated: if (typeof AudioMaster !== "undefined" && currentValue) AudioMaster.setDefaultSink(currentValue)
+                    }
+
+                    SliderRow {
+                        Kirigami.FormData.label: "Output volume:"
+                        from: 0; to: 150; suffix: "%"
+                        value: typeof AudioMaster !== "undefined" ? AudioMaster.sinkVolume : 0
+                        onMoved: v => { if (typeof AudioMaster !== "undefined") AudioMaster.setSinkVolume(v) }
+                    }
+
+                    RowLayout {
+                        Kirigami.FormData.label: "Output mute:"
+                        QQC.Switch {
+                            checked: typeof AudioMaster !== "undefined" ? AudioMaster.sinkMuted : false
+                            onToggled: if (typeof AudioMaster !== "undefined") AudioMaster.toggleSinkMute()
+                        }
+                        QQC.Label { text: typeof AudioMaster !== "undefined" && AudioMaster.sinkMuted ? "Muted" : "On"; opacity: 0.8 }
+                    }
+
+                    QQC.ComboBox {
+                        Kirigami.FormData.label: "Input device:"
+                        model: typeof AudioMaster !== "undefined" ? AudioMaster.sources : []
+                        textRole: "description"
+                        valueRole: "name"
+                        currentIndex: {
+                            if (typeof AudioMaster === "undefined") return -1
+                            for (let i = 0; i < model.length; i++)
+                                if (model[i].name === AudioMaster.defaultSource) return i
+                            return -1
+                        }
+                        onActivated: if (typeof AudioMaster !== "undefined" && currentValue) AudioMaster.setDefaultSource(currentValue)
+                    }
+
+                    SliderRow {
+                        Kirigami.FormData.label: "Input volume:"
+                        from: 0; to: 150; suffix: "%"
+                        value: typeof AudioMaster !== "undefined" ? AudioMaster.sourceVolume : 0
+                        onMoved: v => { if (typeof AudioMaster !== "undefined") AudioMaster.setSourceVolume(v) }
+                    }
+
+                    RowLayout {
+                        Kirigami.FormData.label: "Input status:"
+                        QQC.Switch {
+                            text: "Mute mic"
+                            checked: typeof AudioMaster !== "undefined" ? AudioMaster.sourceMuted : false
+                            onToggled: if (typeof AudioMaster !== "undefined") AudioMaster.toggleSourceMute()
+                        }
+                        QQC.Label {
+                            text: typeof AudioMaster !== "undefined"
+                                  ? ("Level " + Math.round(AudioMaster.micLevel * 100) + "% · " + AudioMaster.appStreams.length + " app stream(s)")
+                                  : ""
+                            opacity: 0.8
+                        }
+                        QQC.Button {
+                            text: "Refresh"
+                            icon.name: "view-refresh"
+                            onClicked: if (typeof AudioMaster !== "undefined") AudioMaster.refresh()
+                        }
+                    }
+
+                    Kirigami.Heading {
+                        text: "Spot Calculator"
                         level: 3
                     }
 
                     RowLayout {
-                        Kirigami.FormData.label: "Audio Output:"
-                        QQC.Label {
-                            text: typeof AudioMaster !== "undefined" && AudioMaster.defaultSink ? AudioMaster.defaultSink : "Default Output"
-                            elide: Text.ElideMiddle
-                            Layout.maximumWidth: 260
+                        Kirigami.FormData.label: "Expression:"
+                        QQC.TextField {
+                            id: spotExpr
+                            Layout.preferredWidth: 260
+                            placeholderText: "e.g. 2*(3+4), 10 km to mi, 0xff + 1"
+                            onAccepted: if (typeof SpotCalc !== "undefined") { SpotCalc.input = text; SpotCalc.evaluate() }
+                        }
+                        QQC.Button {
+                            text: "Evaluate"
+                            icon.name: "accessories-calculator"
+                            onClicked: if (typeof SpotCalc !== "undefined") { SpotCalc.input = spotExpr.text; SpotCalc.evaluate() }
                         }
                     }
-
-                    QQC.Button {
-                        Kirigami.FormData.label: "Refresh Audio Routing:"
-                        text: "Scan PipeWire / PulseAudio Devices"
-                        icon.name: "view-refresh"
-                        onClicked: if (typeof AudioMaster !== "undefined") AudioMaster.refresh()
+                    RowLayout {
+                        Kirigami.FormData.label: "Result:"
+                        QQC.Label {
+                            text: typeof SpotCalc !== "undefined" && SpotCalc.result ? (SpotCalc.result + (SpotCalc.subtext ? "  " + SpotCalc.subtext : "")) : "—"
+                            font.weight: Font.DemiBold
+                            elide: Text.ElideRight
+                            Layout.maximumWidth: 360
+                        }
+                        QQC.Button {
+                            text: "Clear history"
+                            icon.name: "edit-clear-history"
+                            onClicked: if (typeof SpotCalc !== "undefined") SpotCalc.clearHistory()
+                        }
                     }
 
                     Kirigami.Heading {
@@ -1343,26 +1600,40 @@ QQC.ApplicationWindow {
                     }
 
                     RowLayout {
-                        Kirigami.FormData.label: "User Scripts:"
+                        Kirigami.FormData.label: "Scripts:"
+                        QQC.Label {
+                            text: typeof CustomScripts !== "undefined"
+                                  ? (CustomScripts.tiles.length + " tile(s) · " + CustomScripts.scriptsDir)
+                                  : "Scripts unavailable"
+                            elide: Text.ElideMiddle
+                            Layout.maximumWidth: 320
+                            opacity: 0.85
+                        }
+                    }
+                    RowLayout {
+                        Kirigami.FormData.label: "Manage:"
                         QQC.Button {
                             text: "Open Folder"
                             icon.name: "folder-open"
-                            onClicked: {
-                                if (typeof CustomScripts !== "undefined") CustomScripts.openScriptsFolder()
-                            }
+                            onClicked: if (typeof CustomScripts !== "undefined") CustomScripts.openScriptsFolder()
                         }
                         QQC.Button {
                             text: "Add Sample Script"
                             icon.name: "document-new"
-                            onClicked: {
-                                if (typeof CustomScripts !== "undefined") CustomScripts.createSampleScript()
-                            }
+                            onClicked: if (typeof CustomScripts !== "undefined") CustomScripts.createSampleScript()
+                        }
+                        QQC.Button {
+                            text: "Refresh Tiles"
+                            icon.name: "view-refresh"
+                            onClicked: if (typeof CustomScripts !== "undefined") CustomScripts.refresh()
                         }
                     }
                     QQC.Label {
-                        text: "Scripts placed in ~/.config/dynamic-island-pro/scripts/ output JSON and render as live interactive tiles."
+                        Layout.maximumWidth: 420
+                        wrapMode: Text.WordWrap
                         opacity: 0.7
                         font: Kirigami.Theme.smallFont
+                        text: "Scripts in the scripts folder output JSON and render as live interactive tiles in the More menu. Use the panel's Scripts tool to run and manage them."
                     }
                 }
             }
@@ -1392,6 +1663,45 @@ QQC.ApplicationWindow {
                         text: "Your calendars and animation file are kept."
                         opacity: 0.7
                         font: Kirigami.Theme.smallFont
+                    }
+
+                    Item { Kirigami.FormData.isSection: true }
+                    Kirigami.Heading {
+                        text: "Diagnostics & paths"
+                        level: 3
+                    }
+                    RowLayout {
+                        Kirigami.FormData.label: "Config file:"
+                        QQC.Label {
+                            text: win.appConfig ? win.appConfig.path : win.prefs.location
+                            elide: Text.ElideMiddle
+                            Layout.maximumWidth: 360
+                            opacity: 0.85
+                        }
+                    }
+                    RowLayout {
+                        Kirigami.FormData.label: "Quick actions:"
+                        QQC.Button {
+                            text: "Open config folder"
+                            icon.name: "folder-open"
+                            onClicked: {
+                                const p = (win.appConfig ? (win.appConfig.path || "") : "").toString()
+                                if (p)
+                                    Qt.openUrlExternally("file://" + p.substring(0, p.lastIndexOf("/")))
+                            }
+                        }
+                        QQC.Button {
+                            text: "Open scripts folder"
+                            icon.name: "folder-script"
+                            onClicked: if (typeof CustomScripts !== "undefined") CustomScripts.openScriptsFolder()
+                        }
+                    }
+                    QQC.Label {
+                        Layout.maximumWidth: 420
+                        wrapMode: Text.WordWrap
+                        opacity: 0.65
+                        font: Kirigami.Theme.smallFont
+                        text: "Settings load on demand for faster startup. Pro Tools expose hardware, audio, display, Pomodoro, calculator, and script controls in one place."
                     }
                 }
             }
@@ -1456,6 +1766,16 @@ QQC.ApplicationWindow {
                 Layout.leftMargin: Kirigami.Units.largeSpacing * 3
                 text: pageView.title
                 level: 2
+                color: "#f5f7ff"
+            }
+            QQC.Label {
+                Layout.leftMargin: Kirigami.Units.largeSpacing * 3
+                Layout.rightMargin: Kirigami.Units.largeSpacing * 3
+                Layout.bottomMargin: Kirigami.Units.smallSpacing
+                text: "Dynamic Island Pro · Premium settings"
+                opacity: 0.45
+                font: Kirigami.Theme.smallFont
+                visible: pageView.title === "Look"
             }
         }
     }

@@ -6,6 +6,10 @@ import "logic.js" as L
 Window {
     id: root
 
+    // Exposed over D-Bus so companion overlays (the notch cloud) can stay out of the
+    // way while the island's panel is open.
+    readonly property bool panelOpen: island.open
+
     width: 900
     height: 460
     visible: false
@@ -53,15 +57,19 @@ Window {
 
     BlurSettings { id: blurSettings }
 
-    SettingsWindow {
-        id: settingsWindow
-        prefs: prefs
-        calendar: calendarSource
-        appConfig: AppConfig
-        blur: blurSettings
-        onTourRequested: {
-            settingsWindow.close()
-            island.startTour()
+    Loader {
+        id: settingsWindowLoader
+        active: false
+        sourceComponent: SettingsWindow {
+            id: settingsWindow
+            prefs: prefs
+            calendar: calendarSource
+            appConfig: AppConfig
+            blur: blurSettings
+            onTourRequested: {
+                settingsWindow.close()
+                island.startTour()
+            }
         }
     }
 
@@ -101,7 +109,8 @@ Window {
             if (!prefs.show.notifications)
                 return
             PlasmaSettings.hidePopupsFor(n.desktopEntry)
-            if (prefs.show.zapfast && (String(n.desktopEntry).toLowerCase().indexOf("zapfast") !== -1 || String(n.appName).toLowerCase().indexOf("zapfast") !== -1))
+            // In cloud mode the ZapFast bubble shows the message, so the island leaves it alone.
+            if (prefs.show.zapfastBubble && zapfastWatcher.isZapfastNotification(n))
                 return
             if (!island.open && !SystemStatus.dndActive(fullScreen.active))
                 root.alert(Object.assign({ kind: "notification" }, n), 5000)
@@ -115,12 +124,17 @@ Window {
             if (!prefs.show.zapfast)
                 return
             if (prefs.show.zapfastBubble) {
-                zapfastWatcher.showBubble(sender, text)
+                // Show the integrated cloud when the island panel is not open, so it
+                // never disturbs the panel's focus or layout.
+                if (!island.open)
+                    zapfastWatcher.showBubble(sender, text)
                 return
             }
             if (!island.open && !SystemStatus.dndActive(fullScreen.active))
                 root.queueAlert({ kind: "zapfast", title: sender, body: text }, 5000)
         }
+        // A click on the cloud brings ZapFast forward.
+        onBubbleActivated: WindowActivator.activate("zapfast")
     }
 
     BluetoothWatcher {
@@ -128,6 +142,32 @@ Window {
         onDeviceChanged: d => {
             if (prefs.show.devices && !island.open)
                 root.alert(Object.assign({ kind: "device" }, d), 4000)
+        }
+    }
+
+    AppleBridgeWatcher {
+        id: appleBridgeWatcher
+        onDeviceConnected: (devName, devBattery, devCharging) => {
+            if (prefs.show.devices && !island.open) {
+                root.alert({
+                    kind: "device",
+                    name: devName,
+                    battery: devBattery,
+                    charging: devCharging,
+                    icon: "phone-apple"
+                }, 4000)
+            }
+        }
+        onAirplayChanged: active => {
+            if (active && !island.open) {
+                root.alert({
+                    kind: "device",
+                    name: "AirPlay Mirroring",
+                    battery: -1,
+                    charging: false,
+                    icon: "preferences-desktop-display"
+                }, 3500)
+            }
         }
     }
 
@@ -390,6 +430,7 @@ Window {
         quickHidden: L.toList(prefs.quickButtons.hidden)
         moreHidden: L.toList(prefs.more.hidden)
         moreOrder: L.toList(prefs.more.order)
+        appleBridge: appleBridgeWatcher
         panelTime: prefs.panel.time
         panelDate: prefs.panel.date
         clockFormat: prefs.panel.clockFormat
@@ -466,9 +507,21 @@ Window {
     }
 
     function showSettings() {
-        settingsWindow.show()
-        settingsWindow.raise()
-        settingsWindow.requestActivate()
+        settingsWindowLoader.active = true
+        if (settingsWindowLoader.status === Loader.Ready && settingsWindowLoader.item) {
+            settingsWindowLoader.item.show()
+            settingsWindowLoader.item.raise()
+            settingsWindowLoader.item.requestActivate()
+        } else {
+            settingsWindowLoader.itemChanged.connect(function onReady() {
+                if (settingsWindowLoader.item) {
+                    settingsWindowLoader.itemChanged.disconnect(onReady)
+                    settingsWindowLoader.item.show()
+                    settingsWindowLoader.item.raise()
+                    settingsWindowLoader.item.requestActivate()
+                }
+            })
+        }
     }
     // "Pause notifications for 1 hour" and "Hide for 1 hour" from the pill's menu.
     Timer {
@@ -496,9 +549,9 @@ Window {
         onTriggered: SystemStatus.refreshBattery()
     }
 
-    // Plasma's edit mode puts its toolbar where the island sits. It sends no change signal, so ask once a second.
+    // Plasma's edit mode puts its toolbar where the island sits. It sends no change signal, so poll periodically.
     Timer {
-        interval: 1000
+        interval: 3000
         repeat: true
         running: true
         onTriggered: SystemStatus.refreshEditMode()

@@ -66,6 +66,7 @@ Item {
     readonly property real historyChipWidth: showHistoryChip ? historyChip.width + 8 : 0
     signal notificationsLeft()
     property string extraTool: "clipboard"
+    property var appleBridge: null
     property var moreHidden: []
     property var moreOrder: []
     // The clipboard and notes tabs need typing; the rest of the time the island never takes the keyboard.
@@ -1344,6 +1345,7 @@ Item {
             quickHidden: island.quickHidden
             moreHidden: island.moreHidden
             moreOrder: island.moreOrder
+            appleBridge: island.appleBridge
             showTime: island.panelTime
             showDate: island.panelDate
             clockFormat: island.clockFormat

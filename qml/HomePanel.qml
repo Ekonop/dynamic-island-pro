@@ -111,6 +111,7 @@ Item {
     signal linkRequested(string url)
     // The tool picked from the ⋯ menu; it gets the tab slot after the divider.
     property string extraTool: "clipboard"
+    property var appleBridge: null
     property var moreHidden: []
     property var moreOrder: []
     readonly property var defaultTools: [
@@ -124,7 +125,8 @@ Item {
         { key: "displaytools", label: "Display & Screen", icon: "preferences-desktop-display" },
         { key: "pomodoro", label: "Pomodoro Focus", icon: "chronometer" },
         { key: "spotcalc", label: "Calculator", icon: "accessories-calculator" },
-        { key: "scripts", label: "Script Tiles", icon: "utilities-terminal" }
+        { key: "scripts", label: "Script Tiles", icon: "utilities-terminal" },
+        { key: "iphone", label: "iPhone", icon: "phone-apple" }
     ]
     readonly property var allTools: {
         const map = {}
@@ -654,6 +656,14 @@ Item {
             anchors.fill: parent
             active: panel.tab === "scripts"
             sourceComponent: ScriptTilesTab {}
+        }
+        Loader {
+            objectName: "phoneTab"
+            anchors.fill: parent
+            active: panel.tab === "iphone"
+            sourceComponent: PhoneTab {
+                bridge: panel.appleBridge
+            }
         }
     }
 
