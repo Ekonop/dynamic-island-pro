@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Controls as QQC
 import org.kde.kirigami as Kirigami
 import "logic.js" as L
@@ -15,41 +14,45 @@ Item {
     readonly property bool charging: bridge ? bridge.charging : false
     readonly property string connType: bridge ? bridge.connectionType : "none"
     readonly property bool airplay: bridge ? bridge.airplayActive : false
+    readonly property bool airplayAudio: bridge ? bridge.airplayAudioActive : false
+    readonly property bool mirroring: bridge ? bridge.screenMirroringActive : false
     readonly property string iosVer: bridge ? bridge.iosVersion : ""
 
     implicitWidth: 800
-    implicitHeight: 380
+    implicitHeight: 330
 
-    ColumnLayout {
+    Column {
         anchors.fill: parent
-        anchors.margins: 14
-        spacing: 12
+        anchors.margins: 12
+        spacing: 10
 
-        // Top Device Status Card
+        // 1. Top Device Status Bar (Height: 50px)
         Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 90
-            radius: 14
+            width: parent.width
+            height: 50
+            radius: 12
             color: palette.button
-            border.color: connected ? (airplay ? "#38bdf8" : palette.accent) : palette.mid
-            border.width: 1.5
+            border.color: root.connected ? (root.airplay ? "#38bdf8" : palette.accent) : palette.mid
+            border.width: 1
 
-            RowLayout {
+            Row {
                 anchors.fill: parent
-                anchors.margins: 14
-                spacing: 14
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
+                spacing: 12
 
                 // Phone Avatar Icon
                 Rectangle {
-                    Layout.preferredWidth: 54
-                    Layout.preferredHeight: 54
-                    radius: 12
-                    color: connected ? (airplay ? "#0369a1" : palette.accent) : palette.dark
+                    width: 32
+                    height: 32
+                    radius: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: root.connected ? (root.airplay ? "#0369a1" : palette.accent) : palette.dark
 
                     Kirigami.Icon {
                         anchors.centerIn: parent
-                        width: 28
-                        height: 28
+                        width: 18
+                        height: 18
                         source: "phone-apple"
                         fallback: "smartphone"
                         color: "#ffffff"
@@ -58,340 +61,646 @@ Item {
                 }
 
                 // Device details
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 4
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 2
+                    width: parent.width - 32 - 12 - (root.battery >= 0 ? 80 : 0) - (connPill.width + 12)
 
-                    RowLayout {
+                    Row {
                         spacing: 8
                         Text {
                             text: root.phoneName
-                            font.pixelSize: 16
+                            font.pixelSize: 14
                             font.weight: Font.Bold
                             color: palette.windowText
-                        }
-
-                        Rectangle {
-                            radius: 4
-                            Layout.preferredHeight: 18
-                            Layout.preferredWidth: connBadgeText.implicitWidth + 10
-                            color: root.connected ? "#0284c7" : "#475569"
-
-                            Text {
-                                id: connBadgeText
-                                anchors.centerIn: parent
-                                text: root.connected ? (root.connType.toUpperCase() + (root.iosVer ? " · iOS " + root.iosVer : "")) : "OFFLINE"
-                                color: "#ffffff"
-                                font.pixelSize: 9
-                                font.weight: Font.Bold
-                            }
-                        }
-
-                        Rectangle {
-                            visible: root.airplay
-                            radius: 4
-                            Layout.preferredHeight: 18
-                            Layout.preferredWidth: airplayBadge.implicitWidth + 10
-                            color: "#059669"
-
-                            Text {
-                                id: airplayBadge
-                                anchors.centerIn: parent
-                                text: "AIRPLAY STREAMING"
-                                color: "#ffffff"
-                                font.pixelSize: 9
-                                font.weight: Font.Bold
-                            }
+                            elide: Text.ElideRight
                         }
                     }
 
                     Text {
                         text: root.connected
-                              ? (root.connType === "wifi" ? "Connected over Wi-Fi via KDE Connect"
+                              ? (root.connType === "wifi" ? "Connected over Wi-Fi (KDE Connect)"
                                  : root.connType === "usb" ? "Connected over Lightning/USB-C Cable"
+                                 : root.connType === "tether" ? "Connected via Tether (iMessage & Calls)"
                                  : "Connected via Wi-Fi & USB Cable")
-                              : "Connect via KDE Connect (Wi-Fi) or plug in via USB"
-                        font.pixelSize: 11
+                              : "Connect via KDE Connect (Wi-Fi), Tether, or plug in via USB"
+                        font.pixelSize: 10
                         color: palette.placeholderText
+                        elide: Text.ElideRight
                     }
                 }
 
-                // Battery Pill
+                // Connection Badge Pill
+                Rectangle {
+                    id: connPill
+                    anchors.verticalCenter: parent.verticalCenter
+                    radius: 6
+                    height: 22
+                    width: connBadgeText.implicitWidth + 12
+                    color: root.connected ? "#0284c7" : "#475569"
+
+                    Text {
+                        id: connBadgeText
+                        anchors.centerIn: parent
+                        text: root.connected ? (root.connType.toUpperCase() + (root.iosVer ? " · iOS " + root.iosVer : "")) : "OFFLINE"
+                        color: "#ffffff"
+                        font.pixelSize: 10
+                        font.weight: Font.Bold
+                    }
+                }
+
+                // Battery Pill (if available)
                 Rectangle {
                     visible: root.battery >= 0
-                    Layout.preferredWidth: 85
-                    Layout.preferredHeight: 36
-                    radius: 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 68
+                    height: 24
+                    radius: 12
                     color: root.battery <= 20 && !root.charging ? "#ef4444" : (root.charging ? "#16a34a" : palette.base)
                     border.color: palette.mid
                     border.width: 1
 
-                    RowLayout {
+                    Row {
                         anchors.centerIn: parent
                         spacing: 4
 
                         Kirigami.Icon {
-                            width: 16
-                            height: 16
+                            width: 13
+                            height: 13
                             source: root.charging ? "battery-charging" : "battery"
                             color: (root.battery <= 20 && !root.charging) || root.charging ? "#ffffff" : palette.windowText
                             isMask: true
+                            anchors.verticalCenter: parent.verticalCenter
                         }
 
                         Text {
                             text: root.battery + "%"
-                            font.pixelSize: 13
+                            font.pixelSize: 11
                             font.weight: Font.Bold
                             color: (root.battery <= 20 && !root.charging) || root.charging ? "#ffffff" : palette.windowText
+                            anchors.verticalCenter: parent.verticalCenter
                         }
                     }
                 }
             }
         }
 
-        // Action Grid
-        GridLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            columns: 2
-            rowSpacing: 10
-            columnSpacing: 10
+        // 2. AirPlay & Mirroring Hero Controls Row (Height: 84px)
+        Row {
+            width: parent.width
+            spacing: 10
 
-            // 1. AirPlay Mirroring Toggle Card
+            // Card 1: AirPlay Audio
             Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
+                width: (parent.width - 10) / 2
+                height: 84
                 radius: 12
-                color: airplayHover.hovered ? palette.base : palette.button
-                border.color: root.airplay ? "#38bdf8" : palette.mid
-                border.width: root.airplay ? 2 : 1
+                color: audioHover.hovered ? palette.base : palette.button
+                border.color: root.airplayAudio ? "#22c55e" : palette.mid
+                border.width: root.airplayAudio ? 2 : 1
 
-                HoverHandler { id: airplayHover }
+                HoverHandler { id: audioHover }
 
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: if (root.bridge) root.bridge.toggleAirPlay()
+                    onClicked: if (root.bridge) root.bridge.toggleAirPlayAudio()
                 }
 
-                RowLayout {
+                Row {
                     anchors.fill: parent
-                    anchors.margins: 14
+                    anchors.margins: 12
                     spacing: 12
 
+                    // Icon Badge
                     Rectangle {
-                        width: 42
-                        height: 42
+                        width: 44
+                        height: 44
                         radius: 10
-                        color: root.airplay ? "#0284c7" : palette.dark
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: root.airplayAudio ? "#15803d" : palette.dark
 
                         Kirigami.Icon {
                             anchors.centerIn: parent
-                            width: 22
-                            height: 22
-                            source: "preferences-desktop-display"
-                            color: root.airplay ? "#ffffff" : palette.windowText
+                            width: 24
+                            height: 24
+                            source: "audio-speakers-symbolic"
+                            fallback: "audio-volume-high"
+                            color: root.airplayAudio ? "#ffffff" : palette.windowText
                             isMask: true
                         }
                     }
 
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 2
+                    // Text Info
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - 44 - 12 - 70 - 12
+                        spacing: 3
 
                         Text {
-                            text: root.airplay ? "Stop AirPlay Mirroring" : "Start AirPlay Mirroring"
-                            font.pixelSize: 13
+                            text: "AirPlay Audio"
+                            font.pixelSize: 14
                             font.weight: Font.DemiBold
                             color: palette.windowText
                         }
 
                         Text {
-                            text: root.airplay
-                                  ? "Mirroring active · Tap Stop to disconnect"
-                                  : "Swipe iPhone Control Center → Screen Mirroring"
-                            font.pixelSize: 10
-                            color: palette.placeholderText
+                            text: root.airplayAudio
+                                  ? "Hi-Fi PipeWire · No window"
+                                  : "Stream Apple Music & Spotify"
+                            font.pixelSize: 11
+                            color: root.airplayAudio ? "#4ade80" : palette.placeholderText
                             elide: Text.ElideRight
+                        }
+                    }
+
+                    // iOS Style Toggle Switch
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 58
+                        height: 28
+                        radius: 14
+                        color: root.airplayAudio ? "#16a34a" : "#334155"
+
+                        Behavior on color { ColorAnimation { duration: 150 } }
+
+                        Rectangle {
+                            width: 22
+                            height: 22
+                            radius: 11
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: root.airplayAudio ? parent.width - 25 : 3
+                            color: "#ffffff"
+
+                            Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            anchors.horizontalCenterOffset: root.airplayAudio ? -8 : 8
+                            text: root.airplayAudio ? "ON" : "OFF"
+                            color: "#ffffff"
+                            font.pixelSize: 9
+                            font.weight: Font.Bold
                         }
                     }
                 }
             }
 
-            // 2. Find My iPhone (Ring)
+            // Card 2: Screen Mirroring
             Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
+                width: (parent.width - 10) / 2
+                height: 84
                 radius: 12
-                color: ringHover.hovered ? palette.base : palette.button
+                color: mirrorHover.hovered ? palette.base : palette.button
+                border.color: root.mirroring ? "#38bdf8" : palette.mid
+                border.width: root.mirroring ? 2 : 1
+
+                HoverHandler { id: mirrorHover }
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: if (root.bridge) root.bridge.toggleScreenMirroring()
+                }
+
+                Row {
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    spacing: 12
+
+                    // Icon Badge
+                    Rectangle {
+                        width: 44
+                        height: 44
+                        radius: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: root.mirroring ? "#0284c7" : palette.dark
+
+                        Kirigami.Icon {
+                            anchors.centerIn: parent
+                            width: 24
+                            height: 24
+                            source: "preferences-desktop-display"
+                            color: root.mirroring ? "#ffffff" : palette.windowText
+                            isMask: true
+                        }
+                    }
+
+                    // Text Info
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - 44 - 12 - 70 - 12
+                        spacing: 3
+
+                        Text {
+                            text: "Screen Mirroring"
+                            font.pixelSize: 14
+                            font.weight: Font.DemiBold
+                            color: palette.windowText
+                        }
+
+                        Text {
+                            text: root.mirroring
+                                  ? "60fps Wayland window active"
+                                  : "Mirror iPhone screen at 60fps"
+                            font.pixelSize: 11
+                            color: root.mirroring ? "#38bdf8" : palette.placeholderText
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    // iOS Style Toggle Switch
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 58
+                        height: 28
+                        radius: 14
+                        color: root.mirroring ? "#0284c7" : "#334155"
+
+                        Behavior on color { ColorAnimation { duration: 150 } }
+
+                        Rectangle {
+                            width: 22
+                            height: 22
+                            radius: 11
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: root.mirroring ? parent.width - 25 : 3
+                            color: "#ffffff"
+
+                            Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            anchors.horizontalCenterOffset: root.mirroring ? -8 : 8
+                            text: root.mirroring ? "ON" : "OFF"
+                            color: "#ffffff"
+                            font.pixelSize: 9
+                            font.weight: Font.Bold
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. Quick Action Grid (3 columns x 2 rows, height: 96px)
+        Grid {
+            width: parent.width
+            columns: 3
+            rowSpacing: 8
+            columnSpacing: 10
+
+            readonly property real tileWidth: (width - 20) / 3
+
+            // 1. Find My iPhone
+            Rectangle {
+                width: parent.tileWidth
+                height: 44
+                radius: 10
+                color: ringHov.hovered ? palette.base : palette.button
                 border.color: palette.mid
                 border.width: 1
                 enabled: root.connected
+                opacity: root.connected ? 1.0 : 0.6
 
-                HoverHandler { id: ringHover }
-
+                HoverHandler { id: ringHov }
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: root.connected ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: if (root.bridge) root.bridge.ringPhone()
                 }
 
-                RowLayout {
+                Row {
                     anchors.fill: parent
-                    anchors.margins: 14
-                    spacing: 12
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
+                    spacing: 8
 
                     Rectangle {
-                        width: 42
-                        height: 42
-                        radius: 10
+                        width: 28
+                        height: 28
+                        radius: 6
+                        anchors.verticalCenter: parent.verticalCenter
                         color: palette.dark
 
                         Kirigami.Icon {
                             anchors.centerIn: parent
-                            width: 22
-                            height: 22
+                            width: 16
+                            height: 16
                             source: "notifications"
                             color: palette.windowText
                             isMask: true
                         }
                     }
 
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 2
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 1
 
                         Text {
                             text: "Find My iPhone"
-                            font.pixelSize: 13
+                            font.pixelSize: 12
                             font.weight: Font.DemiBold
                             color: palette.windowText
                         }
-
                         Text {
-                            text: "Plays loud ring on iPhone even if silenced"
-                            font.pixelSize: 10
+                            text: "Ring loud alert"
+                            font.pixelSize: 9
                             color: palette.placeholderText
-                            elide: Text.ElideRight
                         }
                     }
                 }
             }
 
-            // 3. Push Clipboard to iPhone
+            // 2. Sync Clipboard
             Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: 12
-                color: clipHover.hovered ? palette.base : palette.button
+                width: parent.tileWidth
+                height: 44
+                radius: 10
+                color: clipHov.hovered ? palette.base : palette.button
                 border.color: palette.mid
                 border.width: 1
                 enabled: root.connected
+                opacity: root.connected ? 1.0 : 0.6
 
-                HoverHandler { id: clipHover }
-
+                HoverHandler { id: clipHov }
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: root.connected ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: if (root.bridge) root.bridge.sendClipboard()
                 }
 
-                RowLayout {
+                Row {
                     anchors.fill: parent
-                    anchors.margins: 14
-                    spacing: 12
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
+                    spacing: 8
 
                     Rectangle {
-                        width: 42
-                        height: 42
-                        radius: 10
+                        width: 28
+                        height: 28
+                        radius: 6
+                        anchors.verticalCenter: parent.verticalCenter
                         color: palette.dark
 
                         Kirigami.Icon {
                             anchors.centerIn: parent
-                            width: 22
-                            height: 22
-                            source: "edit-paste-symbolic"
+                            width: 16
+                            height: 16
+                            source: "edit-paste"
                             color: palette.windowText
                             isMask: true
                         }
                     }
 
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 2
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 1
 
                         Text {
                             text: "Sync Clipboard"
-                            font.pixelSize: 13
+                            font.pixelSize: 12
                             font.weight: Font.DemiBold
                             color: palette.windowText
                         }
-
                         Text {
-                            text: "Pushes current desktop clipboard to iPhone"
-                            font.pixelSize: 10
+                            text: "Push to iPhone"
+                            font.pixelSize: 9
                             color: palette.placeholderText
-                            elide: Text.ElideRight
                         }
                     }
                 }
             }
 
-            // 4. Browse iPhone Photos (Dolphin)
+            // 3. iMessage & Calls (Tether)
             Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: 12
-                color: photoHover.hovered ? palette.base : palette.button
+                width: parent.tileWidth
+                height: 44
+                radius: 10
+                color: msgHov.hovered ? palette.base : palette.button
                 border.color: palette.mid
                 border.width: 1
 
-                HoverHandler { id: photoHover }
+                HoverHandler { id: msgHov }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: if (root.bridge) root.bridge.openTether()
+                }
 
+                Row {
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
+                    spacing: 8
+
+                    Rectangle {
+                        width: 28
+                        height: 28
+                        radius: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: "#0284c7"
+
+                        Kirigami.Icon {
+                            anchors.centerIn: parent
+                            width: 16
+                            height: 16
+                            source: "chat"
+                            fallback: "mail-message-new"
+                            color: "#ffffff"
+                            isMask: true
+                        }
+                    }
+
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 1
+
+                        Text {
+                            text: "iMessage & Calls"
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                            color: palette.windowText
+                        }
+                        Text {
+                            text: "Tether Linux App"
+                            font.pixelSize: 9
+                            color: palette.placeholderText
+                        }
+                    }
+                }
+            }
+
+            // 4. AirDrop (LocalSend)
+            Rectangle {
+                width: parent.tileWidth
+                height: 44
+                radius: 10
+                color: airdropHov.hovered ? palette.base : palette.button
+                border.color: palette.mid
+                border.width: 1
+
+                HoverHandler { id: airdropHov }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: if (root.bridge) root.bridge.openLocalSend()
+                }
+
+                Row {
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
+                    spacing: 8
+
+                    Rectangle {
+                        width: 28
+                        height: 28
+                        radius: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: "#059669"
+
+                        Kirigami.Icon {
+                            anchors.centerIn: parent
+                            width: 16
+                            height: 16
+                            source: "network-wireless"
+                            color: "#ffffff"
+                            isMask: true
+                        }
+                    }
+
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 1
+
+                        Text {
+                            text: "AirDrop (LocalSend)"
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                            color: palette.windowText
+                        }
+                        Text {
+                            text: "Fast file transfer"
+                            font.pixelSize: 9
+                            color: palette.placeholderText
+                        }
+                    }
+                }
+            }
+
+            // 5. Browse Photos
+            Rectangle {
+                width: parent.tileWidth
+                height: 44
+                radius: 10
+                color: photoHov.hovered ? palette.base : palette.button
+                border.color: palette.mid
+                border.width: 1
+
+                HoverHandler { id: photoHov }
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     onClicked: if (root.bridge) root.bridge.openPhotos()
                 }
 
-                RowLayout {
+                Row {
                     anchors.fill: parent
-                    anchors.margins: 14
-                    spacing: 12
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
+                    spacing: 8
 
                     Rectangle {
-                        width: 42
-                        height: 42
-                        radius: 10
+                        width: 28
+                        height: 28
+                        radius: 6
+                        anchors.verticalCenter: parent.verticalCenter
                         color: palette.dark
 
                         Kirigami.Icon {
                             anchors.centerIn: parent
-                            width: 22
-                            height: 22
-                            source: "folder-pictures-symbolic"
+                            width: 16
+                            height: 16
+                            source: "camera-photo"
                             color: palette.windowText
                             isMask: true
                         }
                     }
 
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 2
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 1
 
                         Text {
-                            text: "Browse iPhone Photos"
-                            font.pixelSize: 13
+                            text: "Browse Photos"
+                            font.pixelSize: 12
                             font.weight: Font.DemiBold
                             color: palette.windowText
                         }
+                        Text {
+                            text: "Open camera in Dolphin"
+                            font.pixelSize: 9
+                            color: palette.placeholderText
+                        }
+                    }
+                }
+            }
+
+            // 6. AppleBridge Settings
+            Rectangle {
+                width: parent.tileWidth
+                height: 44
+                radius: 10
+                color: cfgHov.hovered ? palette.base : palette.button
+                border.color: palette.mid
+                border.width: 1
+
+                HoverHandler { id: cfgHov }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: if (root.bridge) root.bridge.showWindow()
+                }
+
+                Row {
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
+                    spacing: 8
+
+                    Rectangle {
+                        width: 28
+                        height: 28
+                        radius: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: palette.dark
+
+                        Kirigami.Icon {
+                            anchors.centerIn: parent
+                            width: 16
+                            height: 16
+                            source: "configure"
+                            color: palette.windowText
+                            isMask: true
+                        }
+                    }
+
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 1
 
                         Text {
-                            text: "View camera roll directly in Dolphin"
-                            font.pixelSize: 10
+                            text: "AppleBridge Hub"
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                            color: palette.windowText
+                        }
+                        Text {
+                            text: "Settings & Firewall"
+                            font.pixelSize: 9
                             color: palette.placeholderText
-                            elide: Text.ElideRight
                         }
                     }
                 }

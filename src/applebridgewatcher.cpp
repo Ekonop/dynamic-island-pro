@@ -13,7 +13,7 @@ namespace
 {
 const QString kService = QStringLiteral("io.github.alnyz.AppleBridge");
 const QString kPath = QStringLiteral("/AppleBridge");
-const QString kInterface = QStringLiteral("local.applebridge.AppleBridgeService");
+const QString kInterface = QStringLiteral("io.github.alnyz.AppleBridge");
 }
 
 AppleBridgeWatcher::AppleBridgeWatcher(QObject *parent)
@@ -22,6 +22,8 @@ AppleBridgeWatcher::AppleBridgeWatcher(QObject *parent)
     auto bus = QDBusConnection::sessionBus();
     bus.connect(kService, kPath, kInterface, QStringLiteral("StatusChanged"), this, SLOT(onStatusChanged(QString)));
     bus.connect(kService, kPath, kInterface, QStringLiteral("AirPlayStateChanged"), this, SLOT(onAirplayStateChanged(bool)));
+    bus.connect(kService, kPath, kInterface, QStringLiteral("AirPlayAudioStateChanged"), this, SLOT(onAirplayAudioStateChanged(bool)));
+    bus.connect(kService, kPath, kInterface, QStringLiteral("ScreenMirroringStateChanged"), this, SLOT(onScreenMirroringStateChanged(bool)));
 
     // Initial fetch
     refresh();
@@ -59,6 +61,22 @@ void AppleBridgeWatcher::onAirplayStateChanged(bool active)
     }
 }
 
+void AppleBridgeWatcher::onAirplayAudioStateChanged(bool active)
+{
+    if (m_airplayAudioActive != active) {
+        m_airplayAudioActive = active;
+        Q_EMIT airplayAudioChanged(active);
+    }
+}
+
+void AppleBridgeWatcher::onScreenMirroringStateChanged(bool active)
+{
+    if (m_screenMirroringActive != active) {
+        m_screenMirroringActive = active;
+        Q_EMIT screenMirroringChanged(active);
+    }
+}
+
 void AppleBridgeWatcher::parseStatus(const QString &statusJson)
 {
     const auto doc = QJsonDocument::fromJson(statusJson.toUtf8());
@@ -73,6 +91,8 @@ void AppleBridgeWatcher::parseStatus(const QString &statusJson)
     const bool charging = obj.value(QStringLiteral("charging")).toBool(false);
     const QString connType = obj.value(QStringLiteral("connection_type")).toString(QStringLiteral("none"));
     const bool airplay = obj.value(QStringLiteral("airplay_active")).toBool(false);
+    const bool airplayAudio = obj.value(QStringLiteral("airplay_audio_active")).toBool(false);
+    const bool screenMirroring = obj.value(QStringLiteral("screen_mirroring_active")).toBool(false);
     const QString iosVersion = obj.value(QStringLiteral("ios_version")).toString();
 
     bool changed = false;
@@ -90,6 +110,16 @@ void AppleBridgeWatcher::parseStatus(const QString &statusJson)
     if (m_airplayActive != airplay) {
         m_airplayActive = airplay;
         Q_EMIT airplayChanged(airplay);
+    }
+
+    if (m_airplayAudioActive != airplayAudio) {
+        m_airplayAudioActive = airplayAudio;
+        Q_EMIT airplayAudioChanged(airplayAudio);
+    }
+
+    if (m_screenMirroringActive != screenMirroring) {
+        m_screenMirroringActive = screenMirroring;
+        Q_EMIT screenMirroringChanged(screenMirroring);
     }
 
     if (changed) {
@@ -118,8 +148,46 @@ void AppleBridgeWatcher::toggleAirPlay()
     QDBusConnection::sessionBus().asyncCall(msg);
 }
 
+void AppleBridgeWatcher::toggleAirPlayAudio()
+{
+    auto msg = QDBusMessage::createMethodCall(kService, kPath, kInterface, QStringLiteral("ToggleAirPlayAudio"));
+    auto *call = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(msg), this);
+    connect(call, &QDBusPendingCallWatcher::finished, this, [this, call] {
+        call->deleteLater();
+        refresh();
+    });
+}
+
+void AppleBridgeWatcher::toggleScreenMirroring()
+{
+    auto msg = QDBusMessage::createMethodCall(kService, kPath, kInterface, QStringLiteral("ToggleScreenMirroring"));
+    auto *call = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(msg), this);
+    connect(call, &QDBusPendingCallWatcher::finished, this, [this, call] {
+        call->deleteLater();
+        refresh();
+    });
+}
+
 void AppleBridgeWatcher::openPhotos()
 {
     auto msg = QDBusMessage::createMethodCall(kService, kPath, kInterface, QStringLiteral("OpenPhotos"));
+    QDBusConnection::sessionBus().asyncCall(msg);
+}
+
+void AppleBridgeWatcher::openTether()
+{
+    auto msg = QDBusMessage::createMethodCall(kService, kPath, kInterface, QStringLiteral("OpenTether"));
+    QDBusConnection::sessionBus().asyncCall(msg);
+}
+
+void AppleBridgeWatcher::openLocalSend()
+{
+    auto msg = QDBusMessage::createMethodCall(kService, kPath, kInterface, QStringLiteral("OpenLocalSend"));
+    QDBusConnection::sessionBus().asyncCall(msg);
+}
+
+void AppleBridgeWatcher::showWindow()
+{
+    auto msg = QDBusMessage::createMethodCall(kService, kPath, kInterface, QStringLiteral("ShowWindow"));
     QDBusConnection::sessionBus().asyncCall(msg);
 }

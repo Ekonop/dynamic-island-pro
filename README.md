@@ -1,17 +1,40 @@
-# Dynamic Island for KDE Plasma
+# Dynamic Island Pro for KDE Plasma 6 (Wayland)
 
-A notch at the top of the screen for KDE Plasma 6 on Wayland. It shows what's playing, takes over volume and notification popups, and opens into a small panel with a calendar, weather, a timer and a few tools.
+A modern, fluid Dynamic Island and Continuity hub at the top of the screen for KDE Plasma 6 on Wayland. It shows what's playing, takes over volume and notification popups, and expands into a feature-packed panel with an iPhone Continuity suite, hardware monitor, audio master, tools, and widgets.
 
-I wanted something like the Dynamic Island on macOS for my Arch setup, inspired by Notchy. I built it with Claude as a coding assistant: Claude wrote most of the code, and I decided what it should do and tried it out on my laptop as it grew.
+---
 
-It runs on my machine (CachyOS, Plasma 6, Wayland). It hasn't been tested anywhere else yet.
+## ✨ What's New in Dynamic Island Pro
 
-Here's a 16-second demo, recorded on my laptop with demo data:
+### 📱 1. iPhone Continuity Hub (PhoneTab)
+Integrates directly with [AppleBridge](https://github.com/Ekonop/apple-bridge) over session D-Bus:
+- **Live Device Telemetry**: Real-time battery indicator with charging bolt (`⚡`), device model name, iOS version, and connection transport (`WI-FI`, `USB`, `BOTH`, or `TETHER`).
+- **Independent AirPlay Toggles**:
+  - 🎵 **AirPlay Hi-Fi Audio**: 1-click toggle to broadcast an AirTunes PipeWire speaker for Apple Music and Spotify on port 5000 (`shairport-sync`).
+  - 📺 **Screen Mirroring**: 1-click toggle for 60fps hardware-accelerated Wayland screen mirroring on port 7000 (`uxplay`).
+- **6 Quick Action Tiles**:
+  - 🔔 **Find My iPhone**: Ring phone loudly even if muted.
+  - 📋 **Sync Clipboard**: Send desktop clipboard text or links to iPhone.
+  - 💬 **iMessage & Calls**: Integrated with Tether client.
+  - 📡 **AirDrop / LocalSend**: Fast peer-to-peer file transfer.
+  - 📸 **Camera Roll**: Browse photos in Dolphin (`camera:/`).
+  - ⚙️ **AppleBridge Hub**: Launch the full AppleBridge dashboard.
+- **Spring Alerts**: Automatic notch alerts when iPhone connects or AirPlay starts.
 
+### 💬 2. ZapFast Notch Cloud & Bubble Notifications
+- Procedural cloud puff animation (`PuffTexture`, `ZapfastBubble`) popping smoothly out of the island notch when incoming chat messages arrive.
+- Interactive click-to-activate bringing the chat conversation forward.
 
-https://github.com/user-attachments/assets/41d47ead-64d6-4dfa-99cd-7c2cd56dae01
+### ⚡ 3. Hardware HUD
+- Real-time CPU, GPU, RAM, temperature, and fan speed graphs right in the panel.
 
+### 🎛️ 4. Audio Master
+- Per-application PipeWire volume sliders and output stream rerouting.
 
+### 🖥️ 5. Display Tools & Utilities
+- SpotCalc instant inline calculator, Pomodoro focus timer, and custom Script Tiles.
+
+---
 
 ## What it does
 

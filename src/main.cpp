@@ -6,7 +6,6 @@
 #include <QQuickWindow>
 
 #include "islanddbusbridge.h"
-#include "zapfastwatcher.h"
 
 int main(int argc, char *argv[])
 {
@@ -61,11 +60,10 @@ int main(int argc, char *argv[])
 
     // Register D-Bus bridge for single-instance control
     auto *bridge = new IslandDBusBridge(window, &app);
-    bus.registerObject(objectPath, bridge, QDBusConnection::ExportAllSlots);
-
-    // Watch ZapFast incoming messages and pop them out as a bubble.
-    auto *zapfast = new ZapfastWatcher(&app);
-    zapfast->setEnabled(true);
+    bus.registerObject(objectPath, bridge,
+                       QDBusConnection::ExportAllSlots
+                           | QDBusConnection::ExportAllProperties
+                           | QDBusConnection::ExportAllSignals);
 
     if (wantsSettings) {
         bridge->showSettings();

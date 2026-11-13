@@ -1,16 +1,43 @@
 #pragma once
 
+#include <QMetaMethod>
 #include <QMetaObject>
+#include <QMetaProperty>
 #include <QObject>
 
 class IslandDBusBridge : public QObject
 {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "io.github.alnyz.DynamicIslandPro")
+    // Whether the island's panel is open. Other programs (the notch cloud) watch this
+    // so they can stay out of the way while the panel is up.
+    Q_PROPERTY(bool panelOpen READ panelOpen NOTIFY panelOpenChanged)
 
 public:
     explicit IslandDBusBridge(QObject *root, QObject *parent = nullptr)
-        : QObject(parent), m_root(root) {}
+        : QObject(parent), m_root(root)
+    {
+        // The root window's panelOpen property carries a notify signal; re-emit it so
+        // D-Bus clients see the change.
+        if (m_root) {
+            const auto meta = m_root->metaObject();
+            const int idx = meta->indexOfProperty("panelOpen");
+            if (idx >= 0) {
+                const QMetaProperty property = meta->property(idx);
+                if (property.hasNotifySignal()) {
+                    const QMetaMethod src = property.notifySignal();
+                    const QMetaMethod dst = this->metaObject()->method(
+                        this->metaObject()->indexOfSignal("panelOpenChanged()"));
+                    QObject::connect(m_root, src, this, dst);
+                }
+            }
+        }
+    }
+
+    bool panelOpen() const
+    {
+        return m_root && m_root->property("panelOpen").toBool();
+    }
 
 public Q_SLOTS:
     void open() {
@@ -22,6 +49,9 @@ public Q_SLOTS:
     void showSettings() {
         if (m_root) QMetaObject::invokeMethod(m_root, "showSettings");
     }
+
+Q_SIGNALS:
+    void panelOpenChanged();
 
 private:
     QObject *m_root = nullptr;

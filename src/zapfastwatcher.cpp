@@ -68,6 +68,10 @@ ZapfastWatcher::ZapfastWatcher(QObject *parent)
 
 ZapfastWatcher::~ZapfastWatcher()
 {
+    if (m_bubble) {
+        delete m_bubble;
+        m_bubble = nullptr;
+    }
     if (m_notifier) {
         delete m_notifier;
         m_notifier = nullptr;
@@ -212,12 +216,21 @@ void ZapfastWatcher::handle(DBusMessage *message)
     Q_EMIT bubbleReceived(sender, text);
 }
 
+bool ZapfastWatcher::isZapfastNotification(const QVariantMap &notification) const
+{
+    return isZapfast(notification.value(QStringLiteral("app")).toString(),
+                      notification.value(QStringLiteral("desktopEntry")).toString(),
+                      notification.value(QStringLiteral("origin")).toString());
+}
+
 void ZapfastWatcher::showBubble(const QString &sender, const QString &text)
 {
     if (!QApplication::instance())
         return;
-    static ZapfastBubble *bubble = nullptr;
-    if (!bubble)
-        bubble = new ZapfastBubble();
-    bubble->showMessage(sender, text);
+    if (!m_bubble) {
+        m_bubble = new ZapfastBubble(this);
+        // A click on the cloud brings ZapFast forward.
+        connect(m_bubble, &ZapfastBubble::activated, this, &ZapfastWatcher::bubbleActivated);
+    }
+    m_bubble->showMessage(sender, text);
 }

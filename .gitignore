@@ -8,3 +8,6 @@ docs/superpowers/
 .idea/
 *.user
 videos/
+# cogit
+/.cogit/
+.claude/
