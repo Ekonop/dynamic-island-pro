@@ -171,6 +171,13 @@ Window {
         }
     }
 
+    HotspotWatcher {
+        id: hotspotWatcher
+        onSecurityAlertReceived: (title, details) => {
+            root.showSecurityAlert("ids", title, details, "critical", "")
+        }
+    }
+
     JobWatcher {
         enabled: prefs.show.jobs
         onUpdated: (key, props) => jobsModel.update(key, props)
@@ -212,6 +219,41 @@ Window {
             return false
         island.showAlert(a, ms)
         return true
+    }
+
+    function showSecurityAlert(threatType, title, details, severity, mac) {
+        queueAlert({
+            kind: "security",
+            threatType: threatType,
+            title: title,
+            details: details,
+            severity: severity,
+            mac: mac,
+            urgency: 2
+        }, 6000)
+    }
+
+    function showDeviceAlert(mac, name, vendor, ip, connected) {
+        queueAlert({
+            kind: "network_device",
+            mac: mac,
+            name: name,
+            vendor: vendor,
+            ip: ip,
+            connected: connected,
+            urgency: 1
+        }, 4000)
+    }
+
+    function showPrivacyAlert(enabled, mode) {
+        queueAlert({
+            kind: "privacy_mode",
+            enabled: enabled,
+            mode: mode,
+            title: enabled ? "Privacy Mode Enabled" : "Privacy Mode Disabled",
+            details: enabled ? (mode || "VPN + DoH + Shield Active") : "Direct Routing",
+            urgency: 1
+        }, 3500)
     }
 
     // Job and privacy alerts wait while the panel is open or another alert is up, then play one by one.
@@ -387,6 +429,7 @@ Window {
         timer: timerModel
         weather: weatherSource
         calendar: calendarSource
+        hotspot: hotspotWatcher
         sound: soundSource
         micApps: prefs.show.privacy ? soundSource.recorders : []
         jobs: jobsModel.summary

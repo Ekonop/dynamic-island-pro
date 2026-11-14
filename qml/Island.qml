@@ -48,6 +48,7 @@ Item {
     property var timer: null
     property var weather: null
     property var calendar: null
+    property var hotspot: null
     property var sound: null
     property var clipboard: null
     property var notes: null
@@ -1341,6 +1342,7 @@ Item {
             timer: island.timer
             weather: island.weather
             calendar: island.calendar
+            hotspot: island.hotspot
             showQuickButtons: island.systemControls
             quickHidden: island.quickHidden
             moreHidden: island.moreHidden

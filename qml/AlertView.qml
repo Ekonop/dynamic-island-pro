@@ -480,4 +480,212 @@ Item {
             }
         }
     }
+
+    // ── Network Security & Intrusion Detection Alert ────────────────
+    Item {
+        visible: view.a.kind === "security"
+        anchors.fill: parent
+        anchors.leftMargin: 16
+        anchors.rightMargin: 16
+
+        Rectangle {
+            id: secCircle
+            anchors.verticalCenter: parent.verticalCenter
+            width: 44
+            height: 44
+            radius: 22
+            color: view.a.severity === "critical" ? "#4c0519" : "#451a03"
+            border.color: view.a.severity === "critical" ? "#e11d48" : "#d97706"
+            border.width: 1.5
+
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                width: 22
+                height: 22
+                source: "security-high-symbolic"
+                color: view.a.severity === "critical" ? "#fb7185" : "#fbbf24"
+                isMask: true
+            }
+        }
+
+        Column {
+            anchors.left: secCircle.right
+            anchors.leftMargin: 12
+            anchors.right: secActionBtn.visible ? secActionBtn.left : parent.right
+            anchors.rightMargin: 10
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 3
+
+            Row {
+                spacing: 6
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 6
+                    height: 6
+                    radius: 3
+                    color: view.a.severity === "critical" ? "#e11d48" : "#d97706"
+                }
+                Text {
+                    text: view.a.title || "Intrusion Alert"
+                    color: palette.windowText
+                    font.pixelSize: 13
+                    font.weight: Font.Bold
+                    elide: Text.ElideRight
+                }
+            }
+
+            Text {
+                width: parent.width
+                text: view.a.details || ""
+                color: view.a.severity === "critical" ? "#fca5a5" : "#fde68a"
+                font.pixelSize: 11
+                elide: Text.ElideRight
+            }
+        }
+
+        Rectangle {
+            id: secActionBtn
+            visible: !!view.a.mac && view.a.mac.length > 5
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            width: 58
+            height: 26
+            radius: 8
+            color: "#e11d48"
+
+            Text {
+                anchors.centerIn: parent
+                text: "Block"
+                color: "#ffffff"
+                font.pixelSize: 11
+                font.weight: Font.Bold
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    view.buttonClicked("block")
+                }
+            }
+        }
+    }
+
+    // ── Network Device Connection Alert ─────────────────────────────
+    Item {
+        visible: view.a.kind === "network_device"
+        anchors.fill: parent
+        anchors.leftMargin: 16
+        anchors.rightMargin: 16
+
+        Rectangle {
+            id: netDevCircle
+            anchors.verticalCenter: parent.verticalCenter
+            width: 40
+            height: 40
+            radius: 20
+            color: view.a.connected ? "#064e3b" : palette.button
+            border.color: view.a.connected ? "#10b981" : palette.mid
+            border.width: 1
+
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                width: 20
+                height: 20
+                source: "network-wireless-symbolic"
+                color: netDevCircle.parent.connected ? "#34d399" : palette.placeholderText
+                isMask: true
+            }
+        }
+
+        Column {
+            anchors.left: netDevCircle.right
+            anchors.leftMargin: 12
+            anchors.right: netDevBadge.left
+            anchors.rightMargin: 10
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+
+            Text {
+                width: parent.width
+                text: view.a.name || "Client Device"
+                color: palette.windowText
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+                elide: Text.ElideRight
+            }
+
+            Row {
+                spacing: 6
+                Text {
+                    text: (view.a.vendor ? view.a.vendor + " · " : "") + (view.a.ip || "")
+                    color: palette.placeholderText
+                    font.pixelSize: 11
+                    font.features: { "tnum": 1 }
+                }
+            }
+        }
+
+        Rectangle {
+            id: netDevBadge
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            width: 22
+            height: 22
+            radius: 11
+            color: view.a.connected ? "#10b981" : palette.button
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                width: 12
+                height: 12
+                source: netDevBadge.parent.connected ? "checkmark-symbolic" : "window-close-symbolic"
+                color: netDevBadge.parent.connected ? "#000000" : palette.placeholderText
+                isMask: true
+            }
+        }
+    }
+
+    // ── Privacy Mode Toggle Alert ───────────────────────────────────
+    Row {
+        visible: view.a.kind === "privacy_mode"
+        anchors.centerIn: parent
+        spacing: 12
+
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 32
+            height: 32
+            radius: 16
+            color: view.a.enabled ? "#064e3b" : palette.button
+            border.color: view.a.enabled ? "#10b981" : "transparent"
+            border.width: 1
+
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                width: 16
+                height: 16
+                source: "security-high-symbolic"
+                color: view.a.enabled ? "#34d399" : palette.placeholderText
+                isMask: true
+            }
+        }
+
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+
+            Text {
+                text: view.a.title || "Privacy Mode"
+                color: palette.windowText
+                font.pixelSize: 13
+                font.weight: Font.Bold
+            }
+
+            Text {
+                text: view.a.details || ""
+                color: view.a.enabled ? "#6ee7b7" : palette.placeholderText
+                font.pixelSize: 11
+            }
+        }
+    }
 }

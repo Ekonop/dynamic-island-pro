@@ -49,6 +49,33 @@ public Q_SLOTS:
     void showSettings() {
         if (m_root) QMetaObject::invokeMethod(m_root, "showSettings");
     }
+    void postSecurityAlert(const QString &threatType, const QString &title, const QString &details, const QString &severity, const QString &mac) {
+        if (m_root) {
+            QMetaObject::invokeMethod(m_root, "showSecurityAlert",
+                Q_ARG(QVariant, threatType),
+                Q_ARG(QVariant, title),
+                Q_ARG(QVariant, details),
+                Q_ARG(QVariant, severity),
+                Q_ARG(QVariant, mac));
+        }
+    }
+    void postDeviceAlert(const QString &mac, const QString &name, const QString &vendor, const QString &ip, bool connected) {
+        if (m_root) {
+            QMetaObject::invokeMethod(m_root, "showDeviceAlert",
+                Q_ARG(QVariant, mac),
+                Q_ARG(QVariant, name),
+                Q_ARG(QVariant, vendor),
+                Q_ARG(QVariant, ip),
+                Q_ARG(QVariant, connected));
+        }
+    }
+    void postPrivacyAlert(bool enabled, const QString &mode) {
+        if (m_root) {
+            QMetaObject::invokeMethod(m_root, "showPrivacyAlert",
+                Q_ARG(QVariant, enabled),
+                Q_ARG(QVariant, mode));
+        }
+    }
 
 Q_SIGNALS:
     void panelOpenChanged();

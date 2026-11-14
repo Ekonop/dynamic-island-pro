@@ -41,6 +41,7 @@ Item {
     property var timer: null
     property var weather: null
     property var calendar: null
+    property var hotspot: null
     property string tab: "home"
     // Esc closes the panel. A focused search box handles its own Esc first.
     signal closeRequested()
@@ -469,12 +470,24 @@ Item {
                 }
             }
 
-            Loader {
+            Column {
                 width: 200
-                active: panel.timer !== null
-                sourceComponent: TimerCard {
+                spacing: 16
+
+                Loader {
                     width: 200
-                    timer: panel.timer
+                    active: panel.timer !== null
+                    sourceComponent: TimerCard {
+                        width: 200
+                        timer: panel.timer
+                    }
+                }
+
+                HotspotCard {
+                    objectName: "hotspotCard"
+                    width: 200
+                    watcher: panel.hotspot
+                    onOpenDashboard: Qt.openUrlExternally("http://localhost:9090")
                 }
             }
         }
