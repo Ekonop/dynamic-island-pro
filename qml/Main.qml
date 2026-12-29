@@ -35,6 +35,22 @@ Window {
     function toggleIsland() {
         if (island) island.toggleFromKeyboard()
     }
+    function openDevDashboard() {
+        if (island) {
+            island.hiddenByUser = false
+            island.openTabFromKeyboard("devdashboard")
+        }
+    }
+    function openSshSessions() {
+        if (island) {
+            island.hiddenByUser = false
+            island.openTabFromKeyboard("sshsessions")
+        }
+    }
+    Connections {
+        target: SshdWatcher
+        function onOpenSshSessionsRequested() { root.openSshSessions() }
+    }
     function openIsland() {
         if (island) {
             island.hiddenByUser = false
@@ -171,6 +187,18 @@ Window {
         }
     }
 
+    HotspotWatcher {
+        id: hotspotWatcher
+        onSecurityAlertReceived: (title, details) => {
+            root.showSecurityAlert("ids", title, details, "critical", "")
+        }
+    }
+
+    DevDashboard {
+        id: devDashboard
+        enabled: true
+    }
+
     JobWatcher {
         enabled: prefs.show.jobs
         onUpdated: (key, props) => jobsModel.update(key, props)
@@ -212,6 +240,41 @@ Window {
             return false
         island.showAlert(a, ms)
         return true
+    }
+
+    function showSecurityAlert(threatType, title, details, severity, mac) {
+        queueAlert({
+            kind: "security",
+            threatType: threatType,
+            title: title,
+            details: details,
+            severity: severity,
+            mac: mac,
+            urgency: 2
+        }, 6000)
+    }
+
+    function showDeviceAlert(mac, name, vendor, ip, connected) {
+        queueAlert({
+            kind: "network_device",
+            mac: mac,
+            name: name,
+            vendor: vendor,
+            ip: ip,
+            connected: connected,
+            urgency: 1
+        }, 4000)
+    }
+
+    function showPrivacyAlert(enabled, mode) {
+        queueAlert({
+            kind: "privacy_mode",
+            enabled: enabled,
+            mode: mode,
+            title: enabled ? "Privacy Mode Enabled" : "Privacy Mode Disabled",
+            details: enabled ? (mode || "VPN + DoH + Shield Active") : "Direct Routing",
+            urgency: 1
+        }, 3500)
     }
 
     // Job and privacy alerts wait while the panel is open or another alert is up, then play one by one.
@@ -387,6 +450,9 @@ Window {
         timer: timerModel
         weather: weatherSource
         calendar: calendarSource
+        hotspot: hotspotWatcher
+        devDashboard: devDashboard
+        sshWatcher: SshdWatcher
         sound: soundSource
         micApps: prefs.show.privacy ? soundSource.recorders : []
         jobs: jobsModel.summary
@@ -483,8 +549,12 @@ Window {
         }
         onInputRectChanged: root.updateInputRegion()
         coveredByFullScreen: fullScreen.active
-        onWantsFrontChanged: InputRegion.setLayer(root, wantsFront)
     }
+
+    // Keep the island on LayerOverlay on the normal desktop so plasmashell panels
+    // can never cover it; only drop to LayerTop when tucked behind a full-screen app.
+    readonly property bool keepOnOverlay: !fullScreen.active || island.wantsFront
+    onKeepOnOverlayChanged: InputRegion.setLayer(root, keepOnOverlay)
 
     // The tour waits until startup's burst of alerts is over.
     Timer {

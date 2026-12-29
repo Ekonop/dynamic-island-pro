@@ -52,7 +52,7 @@ void FullScreenWatcher::setScreenName(const QString &name)
 
 void FullScreenWatcher::reportActivated(const QString &output, bool fullScreen, const QString &resourceClass)
 {
-    if (resourceClass.isEmpty() || resourceClass == QLatin1String("dynamic-island"))
+    if (resourceClass.isEmpty() || resourceClass == QLatin1String("dynamic-island") || resourceClass == QLatin1String("dynamic-island-pro"))
         return;
     m_output = output;
     m_fullScreen = fullScreen;

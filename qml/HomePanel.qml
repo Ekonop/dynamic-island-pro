@@ -41,6 +41,9 @@ Item {
     property var timer: null
     property var weather: null
     property var calendar: null
+    property var hotspot: null
+    property var devDashboard: null
+    property var sshWatcher: null
     property string tab: "home"
     // Esc closes the panel. A focused search box handles its own Esc first.
     signal closeRequested()
@@ -126,7 +129,9 @@ Item {
         { key: "pomodoro", label: "Pomodoro Focus", icon: "chronometer" },
         { key: "spotcalc", label: "Calculator", icon: "accessories-calculator" },
         { key: "scripts", label: "Script Tiles", icon: "utilities-terminal" },
-        { key: "iphone", label: "iPhone", icon: "phone-apple" }
+        { key: "iphone", label: "iPhone", icon: "phone-apple" },
+        { key: "devdashboard", label: "Dev Dashboard", icon: "utilities-terminal" },
+        { key: "sshsessions", label: "SSH Sessions", icon: "network-server" }
     ]
     readonly property var allTools: {
         const map = {}
@@ -469,12 +474,24 @@ Item {
                 }
             }
 
-            Loader {
+            Column {
                 width: 200
-                active: panel.timer !== null
-                sourceComponent: TimerCard {
+                spacing: 16
+
+                Loader {
                     width: 200
-                    timer: panel.timer
+                    active: panel.timer !== null
+                    sourceComponent: TimerCard {
+                        width: 200
+                        timer: panel.timer
+                    }
+                }
+
+                HotspotCard {
+                    objectName: "hotspotCard"
+                    width: 200
+                    watcher: panel.hotspot
+                    onOpenDashboard: Qt.openUrlExternally("http://localhost:9090")
                 }
             }
         }
@@ -663,6 +680,22 @@ Item {
             active: panel.tab === "iphone"
             sourceComponent: PhoneTab {
                 bridge: panel.appleBridge
+            }
+        }
+        Loader {
+            objectName: "myDevDashTab"
+            anchors.fill: parent
+            active: panel.tab === "devdashboard"
+            sourceComponent: DeveloperDashboardTab {
+                dash: panel.devDashboard
+            }
+        }
+        Loader {
+            objectName: "sshSessionsTab"
+            anchors.fill: parent
+            active: panel.tab === "sshsessions"
+            sourceComponent: SshSessionsTab {
+                watcher: panel.sshWatcher
             }
         }
     }

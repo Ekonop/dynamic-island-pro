@@ -224,6 +224,9 @@ private Q_SLOTS:
         w.reportActivated(QStringLiteral("eDP-1"), false, QStringLiteral("dynamic-island"));
         QVERIFY(w.active());
         QCOMPARE(switched.count(), 1);
+        w.reportActivated(QStringLiteral("eDP-1"), false, QStringLiteral("dynamic-island-pro"));
+        QVERIFY(w.active());
+        QCOMPARE(switched.count(), 1);
         w.reportFullScreen(QStringLiteral("eDP-1"), false);
         QVERIFY(!w.active());
         QCOMPARE(switched.count(), 1);

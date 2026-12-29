@@ -702,6 +702,12 @@ function alertSize(kind, barHeight, radius, a) {
         return { w: 400, h: 100, r: 24 }
     if (kind === "notification" || kind === "job")
         return { w: 400, h: 64, r: 22 }
+    if (kind === "security")
+        return { w: 420, h: 76, r: 24 }
+    if (kind === "network_device")
+        return { w: 360, h: 68, r: 22 }
+    if (kind === "privacy_mode")
+        return { w: 380, h: 68, r: 22 }
     if (kind === "device")
         return { w: 330, h: 72, r: 24 }
     if (kind === "privacy")
@@ -713,6 +719,9 @@ function alertSize(kind, barHeight, radius, a) {
 // f: { levels, jobs, privacy, devices, power, allNotifications, urgent: [keys] }
 function fullScreenAllowed(a, f) {
     switch (a.kind) {
+    case "security": return true
+    case "network_device": return !!f.devices
+    case "privacy_mode": return !!f.privacy
     case "volume":
     case "brightness":
     case "capslock":

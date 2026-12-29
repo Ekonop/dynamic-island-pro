@@ -36,6 +36,21 @@ Integrates directly with [AppleBridge](https://github.com/Ekonop/apple-bridge) o
 
 ---
 
+### 🔐 6. SSH Sessions section (with the independent SSH Monitor tray app)
+- The system-tray icon lives in the independent [sshd-monitor](https://github.com/Ekonop/sshd-monitor) tool (`>_`, green count badge while anyone is logged in over SSH); clicking it opens this island's SSH Sessions section.
+- The tray menu and the dedicated SSH Sessions section (in the ⋯ menu, beside Dev Dashboard) show the same model: sessions active now (who, from where, how long), recent history from the last 7 days grouped per identity so an agent's burst of short sessions reads as one line, and a raw session log.
+- Identities are resolved from the key fingerprint in the sshd journal, matched against `~/.ssh/authorized_keys` comments and Tailscale peer hostnames. Name your agents in `~/.config/sshd-monitor/agents.json`:
+  ```json
+  { "keys": { "hatch": "Tan (Muse)" },
+    "fingerprints": { "SHA256:...": "Codex" },
+    "ips": { "100.80.151.94": "muse" } }
+  ```
+- A desktop notification fires on a new SSH login (coalesced to once per identity per 15 minutes) and on failed logins.
+- For scripts and other agents: `dynamic-island-pro --ssh-status` prints the live sessions as JSON, and `dynamic-island-pro --ssh-sessions` opens the SSH section and `--dev-dashboard` opens the dashboard. The same data is on D-Bus as `sshStatus()` / `openSshSessions()` / `openDevDashboard()` on `io.github.alnyz.DynamicIslandPro`.
+- Reads `journalctl -u sshd`, `ss` and `tailscale status` unprivileged; no root or extra daemon needed.
+
+---
+
 ## What it does
 
 ### Closed pill
