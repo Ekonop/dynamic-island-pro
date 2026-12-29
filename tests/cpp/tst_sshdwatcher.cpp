@@ -17,7 +17,8 @@ private Q_SLOTS:
         QCOMPARE(event.value(QStringLiteral("ip")).toString(), QStringLiteral("100.80.151.94"));
         QCOMPARE(event.value(QStringLiteral("port")).toInt(), 45120);
         QCOMPARE(event.value(QStringLiteral("keyType")).toString(), QStringLiteral("ED25519"));
-        QVERIFY(event.value(QStringLiteral("fingerprint")).toString().startsWith(QStringLiteral("SHA256:")));
+        QCOMPARE(event.value(QStringLiteral("fingerprint")).toString(),
+                 QStringLiteral("SHA256:ymvJV3qPnyBagaTPNHho2D++qNLfVPgIZLZUJtoKaaE"));
     }
 
     void acceptedPassword()
@@ -77,6 +78,9 @@ private Q_SLOTS:
         row = SshdWatcher::parseSsLine(
             QStringLiteral("LISTEN 0 128 0.0.0.0:22 0.0.0.0:*"));
         QCOMPARE(row.value(QStringLiteral("state")).toString(), QStringLiteral("LISTEN"));
+        QCOMPARE(row.value(QStringLiteral("peerIp")).toString(), QStringLiteral("0.0.0.0"));
+        QCOMPARE(row.value(QStringLiteral("peerPort")).toInt(), 0);
+        QVERIFY(SshdWatcher::parseSsLine(QStringLiteral("ESTAB 0")).isEmpty());
 
         row = SshdWatcher::parseSsLine(
             QStringLiteral("ESTAB 0 0 [fd7a:115c:a1e0::1]:22 [fd7a:115c:a1e0::2]:51000"));
@@ -95,10 +99,47 @@ private Q_SLOTS:
     void durations()
     {
         QCOMPARE(SshdWatcher::durationText(-1), QStringLiteral("—"));
+        QCOMPARE(SshdWatcher::durationText(0), QStringLiteral("0s"));
         QCOMPARE(SshdWatcher::durationText(42), QStringLiteral("42s"));
+        QCOMPARE(SshdWatcher::durationText(59), QStringLiteral("59s"));
+        QCOMPARE(SshdWatcher::durationText(60), QStringLiteral("1m 00s"));
         QCOMPARE(SshdWatcher::durationText(125), QStringLiteral("2m 05s"));
+        QCOMPARE(SshdWatcher::durationText(3599), QStringLiteral("59m 59s"));
+        QCOMPARE(SshdWatcher::durationText(3600), QStringLiteral("1h 00m"));
         QCOMPARE(SshdWatcher::durationText(3725), QStringLiteral("1h 02m"));
+        QCOMPARE(SshdWatcher::durationText(86399), QStringLiteral("23h 59m"));
+        QCOMPARE(SshdWatcher::durationText(86400), QStringLiteral("1d 0h"));
         QCOMPARE(SshdWatcher::durationText(90000), QStringLiteral("1d 1h"));
+    }
+
+    void identityKeysAndRelativeText()
+    {
+        QCOMPARE(SshdWatcher::canonicalIdentityKey(QStringLiteral("  ")), QString());
+        QCOMPARE(SshdWatcher::canonicalIdentityKey(QStringLiteral("SHA256:abc123")),
+                 QStringLiteral("fingerprint:SHA256:abc123"));
+        QCOMPARE(SshdWatcher::canonicalIdentityKey(QStringLiteral("100.80.151.94")),
+                 QStringLiteral("ip:100.80.151.94"));
+        QCOMPARE(SshdWatcher::canonicalIdentityKey(QStringLiteral("laptop-key")),
+                 QStringLiteral("key:laptop-key"));
+        QCOMPARE(SshdWatcher::canonicalIdentityKey(QStringLiteral("fingerprint:")), QString());
+
+        QCOMPARE(SshdWatcher::identityKeyForParts(
+                     QStringLiteral("SHA256:fp"), QStringLiteral("comment"), QStringLiteral("1.2.3.4")),
+                 QStringLiteral("fingerprint:SHA256:fp"));
+        QCOMPARE(SshdWatcher::identityKeyForParts(
+                     QString(), QStringLiteral("comment"), QStringLiteral("1.2.3.4")),
+                 QStringLiteral("key:comment"));
+        QCOMPARE(SshdWatcher::identityKeyForParts(
+                     QString(), QString(), QStringLiteral("1.2.3.4")),
+                 QStringLiteral("ip:1.2.3.4"));
+
+        const QDateTime now(QDate(2026, 12, 29), QTime(12, 0, 0));
+        QCOMPARE(SshdWatcher::relativeText(QDateTime(), now), QStringLiteral("unknown start"));
+        QCOMPARE(SshdWatcher::relativeText(now.addSecs(-10), now), QStringLiteral("just now"));
+        QCOMPARE(SshdWatcher::relativeText(now.addSecs(-180), now), QStringLiteral("3m ago"));
+        QCOMPARE(SshdWatcher::relativeText(now.addSecs(-7200), now), QStringLiteral("2h ago"));
+        QCOMPARE(SshdWatcher::relativeText(now.addDays(-2), now), QStringLiteral("2d ago"));
+        QCOMPARE(SshdWatcher::relativeText(now.addDays(-9), now), QStringLiteral("20 Dec"));
     }
 };
 

@@ -155,6 +155,15 @@ SshdWatcher::SshdWatcher(QObject *parent)
 
 SshdWatcher::~SshdWatcher()
 {
+    for (QProcess *proc : {&m_journalHistory, &m_journalFollow, &m_ss, &m_tailscale}) {
+        if (proc->state() != QProcess::NotRunning) {
+            proc->terminate();
+            if (!proc->waitForFinished(300)) {
+                proc->kill();
+                proc->waitForFinished(200);
+            }
+        }
+    }
     delete m_trayMenu;
     if (s_instance == this)
         s_instance = nullptr;
@@ -297,13 +306,6 @@ QString SshdWatcher::identityKeyForParts(const QString &fingerprint,
 
 void SshdWatcher::loadIdentityMaps()
 {
-    m_nameByFingerprint.clear();
-    m_nameByKeyComment.clear();
-    m_nameByIp.clear();
-    m_customNames.clear();
-    m_whitelist.clear();
-    m_blacklist.clear();
-
     const QString primary = primaryConfigPath();
     const QString legacy = QStandardPaths::writableLocation(QStandardPaths::ConfigLocation)
         + QStringLiteral("/dynamic-island-pro/sshd-agents.json");
@@ -312,31 +314,51 @@ void SshdWatcher::loadIdentityMaps()
                                            : primary;
     QFile config(m_configPath);
     if (config.open(QIODevice::ReadOnly)) {
-        const QJsonObject root = QJsonDocument::fromJson(config.readAll()).object();
-        const auto load = [](const QJsonObject &object, QHash<QString, QString> &into) {
-            for (auto it = object.constBegin(); it != object.constEnd(); ++it)
-                if (!it.value().toString().isEmpty())
-                    into.insert(it.key(), it.value().toString());
-        };
-        load(root.value(QStringLiteral("fingerprints")).toObject(), m_nameByFingerprint);
-        load(root.value(QStringLiteral("keys")).toObject(), m_nameByKeyComment);
-        load(root.value(QStringLiteral("ips")).toObject(), m_nameByIp);
-        const QJsonObject names = root.value(QStringLiteral("names")).toObject();
-        for (auto it = names.constBegin(); it != names.constEnd(); ++it) {
-            const QString key = canonicalIdentityKey(it.key());
-            if (!key.isEmpty() && !it.value().toString().trimmed().isEmpty())
-                m_customNames.insert(key, it.value().toString().trimmed());
-        }
-        const auto loadList = [](const QJsonArray &array, QSet<QString> &into) {
-            for (const QJsonValue &value : array) {
-                const QString key = canonicalIdentityKey(value.toString());
-                if (!key.isEmpty())
-                    into.insert(key);
+        QJsonParseError parseError;
+        const QJsonDocument doc = QJsonDocument::fromJson(config.readAll(), &parseError);
+        if (parseError.error != QJsonParseError::NoError || !doc.isObject()) {
+            qWarning("SshdWatcher: ignoring invalid JSON in %s: %s",
+                     qPrintable(m_configPath), qPrintable(parseError.errorString()));
+        } else {
+            m_nameByFingerprint.clear();
+            m_nameByKeyComment.clear();
+            m_nameByIp.clear();
+            m_customNames.clear();
+            m_whitelist.clear();
+            m_blacklist.clear();
+            const QJsonObject root = doc.object();
+            const auto load = [](const QJsonObject &object, QHash<QString, QString> &into) {
+                for (auto it = object.constBegin(); it != object.constEnd(); ++it)
+                    if (!it.value().toString().isEmpty())
+                        into.insert(it.key(), it.value().toString());
+            };
+            load(root.value(QStringLiteral("fingerprints")).toObject(), m_nameByFingerprint);
+            load(root.value(QStringLiteral("keys")).toObject(), m_nameByKeyComment);
+            load(root.value(QStringLiteral("ips")).toObject(), m_nameByIp);
+            const QJsonObject names = root.value(QStringLiteral("names")).toObject();
+            for (auto it = names.constBegin(); it != names.constEnd(); ++it) {
+                const QString key = canonicalIdentityKey(it.key());
+                if (!key.isEmpty() && !it.value().toString().trimmed().isEmpty())
+                    m_customNames.insert(key, it.value().toString().trimmed());
             }
-        };
-        loadList(root.value(QStringLiteral("whitelist")).toArray(), m_whitelist);
-        loadList(root.value(QStringLiteral("blacklist")).toArray(), m_blacklist);
-        m_whitelist.subtract(m_blacklist);  // blacklist wins on conflict
+            const auto loadList = [](const QJsonArray &array, QSet<QString> &into) {
+                for (const QJsonValue &value : array) {
+                    const QString key = canonicalIdentityKey(value.toString());
+                    if (!key.isEmpty())
+                        into.insert(key);
+                }
+            };
+            loadList(root.value(QStringLiteral("whitelist")).toArray(), m_whitelist);
+            loadList(root.value(QStringLiteral("blacklist")).toArray(), m_blacklist);
+            m_whitelist.subtract(m_blacklist);  // blacklist wins on conflict
+        }
+    } else {
+        m_nameByFingerprint.clear();
+        m_nameByKeyComment.clear();
+        m_nameByIp.clear();
+        m_customNames.clear();
+        m_whitelist.clear();
+        m_blacklist.clear();
     }
 
     m_commentByFingerprint.clear();
@@ -749,8 +771,12 @@ void SshdWatcher::reconcileActive(const QSet<QString> &establishedPeers, bool li
         if (session.status != QStringLiteral("active"))
             continue;
         const bool established = establishedPeers.contains(peerKey(session.ip, session.port));
-        const bool pidAlive = session.pid > 0
-            && QFile::exists(QStringLiteral("/proc/%1").arg(session.pid));
+        bool pidAlive = false;
+        if (session.pid > 0) {
+            QFile comm(QStringLiteral("/proc/%1/comm").arg(session.pid));
+            if (comm.open(QIODevice::ReadOnly | QIODevice::Text))
+                pidAlive = QString::fromUtf8(comm.readAll()).trimmed().startsWith(QStringLiteral("sshd"));
+        }
         if (established || pidAlive) {
             session.seenActive = true;
         } else if (m_historyLoaded) {

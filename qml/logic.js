@@ -720,8 +720,8 @@ function alertSize(kind, barHeight, radius, a) {
 function fullScreenAllowed(a, f) {
     switch (a.kind) {
     case "security": return true
-    case "network_device": return true
-    case "privacy_mode": return true
+    case "network_device": return !!f.devices
+    case "privacy_mode": return !!f.privacy
     case "volume":
     case "brightness":
     case "capslock":

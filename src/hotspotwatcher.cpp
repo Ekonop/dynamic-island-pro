@@ -163,11 +163,6 @@ void HotspotWatcher::pollThroughput()
             txBps = static_cast<qulonglong>(((curTx - m_lastTxBytes) / dtSec) * 8.0);
         }
     }
-    if (rxBps == 0 && txBps == 0 && !m_active) {
-        m_lastPollTime = now;
-        m_lastRxBytes = curRx;
-        m_lastTxBytes = curTx;
-    }
     if (rxBps != m_rxBps || txBps != m_txBps) {
         m_rxBps = rxBps;
         m_txBps = txBps;
@@ -180,6 +175,14 @@ void HotspotWatcher::pollThroughput()
 
 void HotspotWatcher::pollClients()
 {
+    if (!m_active) {
+        if (m_clientCount != 0 || m_leaseCount != 0) {
+            m_clientCount = 0;
+            m_leaseCount = 0;
+            Q_EMIT statusChanged();
+        }
+        return;
+    }
     if (m_clientPending)
         return;
     m_clientPending = true;

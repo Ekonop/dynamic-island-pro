@@ -3,7 +3,7 @@ import QtQuick.Controls as QQC
 import org.kde.kirigami as Kirigami
 
 // Dedicated SSH Sessions section, at the same level as the Dev Dashboard.
-// The same SshdWatcher model drives the system-tray icon, so both agree.
+// In Dynamic Island Pro, SshdWatcher runs in EmbeddedNoTray mode (no tray icon here).
 Item {
     id: sshTab
     implicitWidth: 640

@@ -73,7 +73,7 @@ DevDashboard::DevDashboard(QObject *parent)
     connect(&m_git, qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
             this, &DevDashboard::onGitFinished);
     connect(&m_git, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
-        if (error == QProcess::FailedToStart && !m_jobs.isEmpty())
+        if (error == QProcess::FailedToStart)
             startNextJob();
     });
 
@@ -192,13 +192,15 @@ void DevDashboard::startNextJob()
     m_git.start(QStringLiteral("git"), args);
 }
 
-void DevDashboard::onGitFinished(int, QProcess::ExitStatus)
+void DevDashboard::onGitFinished(int exitCode, QProcess::ExitStatus exitStatus)
 {
-    const QString out = QString::fromUtf8(m_git.readAllStandardOutput());
-    if (m_currentJob.kind == JobKind::Status)
-        parseStatus(m_currentJob, out);
-    else
-        parseLog(m_currentJob, out);
+    if (exitStatus == QProcess::NormalExit && exitCode == 0) {
+        const QString out = QString::fromUtf8(m_git.readAllStandardOutput());
+        if (m_currentJob.kind == JobKind::Status)
+            parseStatus(m_currentJob, out);
+        else
+            parseLog(m_currentJob, out);
+    }
     startNextJob();
 }
 

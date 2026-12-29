@@ -542,33 +542,6 @@ Item {
                 elide: Text.ElideRight
             }
         }
-
-        Rectangle {
-            id: secActionBtn
-            visible: !!view.a.mac && view.a.mac.length > 5
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            width: 58
-            height: 26
-            radius: 8
-            color: "#e11d48"
-
-            Text {
-                anchors.centerIn: parent
-                text: "Block"
-                color: "#ffffff"
-                font.pixelSize: 11
-                font.weight: Font.Bold
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    view.buttonClicked("block")
-                }
-            }
-        }
     }
 
     // ── Network Device Connection Alert ─────────────────────────────
@@ -593,7 +566,7 @@ Item {
                 width: 20
                 height: 20
                 source: "network-wireless-symbolic"
-                color: netDevCircle.parent.connected ? "#34d399" : palette.placeholderText
+                color: view.a.connected ? "#34d399" : palette.placeholderText
                 isMask: true
             }
         }
@@ -638,8 +611,8 @@ Item {
                 anchors.centerIn: parent
                 width: 12
                 height: 12
-                source: netDevBadge.parent.connected ? "checkmark-symbolic" : "window-close-symbolic"
-                color: netDevBadge.parent.connected ? "#000000" : palette.placeholderText
+                source: view.a.connected ? "checkmark-symbolic" : "window-close-symbolic"
+                color: view.a.connected ? "#000000" : palette.placeholderText
                 isMask: true
             }
         }
