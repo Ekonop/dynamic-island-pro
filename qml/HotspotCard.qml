@@ -1,196 +1,343 @@
 import QtQuick
-import QtQuick.Controls as QQC
 import org.kde.kirigami as Kirigami
+import Island
 
 Rectangle {
     id: card
 
-    property var watcher: null
-    readonly property bool active: watcher ? watcher.active : false
-    readonly property string ssid: watcher ? watcher.ssid : "Hotspot-Shared"
-    readonly property int clientCount: watcher ? watcher.clientCount : 0
-    readonly property string speedFormatted: watcher ? watcher.speedFormatted : "0 B/s"
-    readonly property bool privacyActive: watcher ? watcher.privacyActive : false
-    readonly property int threatCount: watcher ? watcher.threatCount : 0
-
     width: 200
-    implicitHeight: col.implicitHeight + 24
-    radius: 16
-    color: palette.base
-    border.color: card.active ? (card.threatCount > 0 ? "#7f1d1d" : (card.privacyActive ? "#065f46" : palette.button)) : palette.button
-    border.width: (card.threatCount > 0 || card.privacyActive) ? 1.5 : 1
+    implicitHeight: 198
+    radius: 14
+    color: Qt.rgba(palette.base.r, palette.base.g, palette.base.b, 0.62)
+    border.width: 1
+    border.color: Qt.rgba(palette.windowText.r, palette.windowText.g, palette.windowText.b, 0.10)
 
+    property var watcher: null
     signal openDashboard()
-    signal privacyToggled()
+
+    readonly property bool online: watcher ? watcher.active : false
+    readonly property bool hubUp: watcher ? watcher.hubReachable : false
+    readonly property color dim: palette.placeholderText
+    readonly property color accent: online ? "#22c55e" : "#64748b"
+    readonly property color faintFill: Qt.rgba(palette.windowText.r, palette.windowText.g, palette.windowText.b, 0.06)
+    readonly property color hairline: Qt.rgba(palette.windowText.r, palette.windowText.g, palette.windowText.b, 0.10)
 
     Column {
-        id: col
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
+        anchors.fill: parent
         anchors.margins: 12
-        spacing: 10
+        spacing: 7
 
-        // 1. Header: Icon, Name & Status Dot
+        // Title + on/off state
         Row {
             width: parent.width
-            spacing: 8
+            spacing: 7
 
             Rectangle {
-                width: 26
-                height: 26
-                radius: 8
-                color: card.active ? (card.privacyActive ? "#064e3b" : "#0c4a6e") : palette.button
+                width: 28
+                height: 28
+                radius: 9
+                color: Qt.rgba(card.online ? 34 / 255 : 100 / 255, card.online ? 197 / 255 : 116 / 255, card.online ? 94 / 255 : 139 / 255, 0.16)
+
                 Kirigami.Icon {
                     anchors.centerIn: parent
-                    width: 14
-                    height: 14
-                    source: "network-wireless-hotspot-symbolic"
-                    color: card.active ? (card.privacyActive ? "#34d399" : "#38bdf8") : palette.placeholderText
+                    width: 15
+                    height: 15
+                    source: "network-wireless"
+                    color: card.accent
                     isMask: true
                 }
             }
 
             Column {
-                width: parent.width - 34 - 10
+                width: parent.width - 28 - 7 - stateBadge.width - 7
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 1
-
-                Row {
-                    spacing: 5
-                    Text {
-                        text: "Hotspot Hub"
-                        color: palette.windowText
-                        font.pixelSize: 12
-                        font.weight: Font.DemiBold
-                    }
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 6
-                        height: 6
-                        radius: 3
-                        color: card.active ? "#10b981" : palette.mid
-                    }
-                }
-
+                spacing: 0
                 Text {
-                    text: card.active ? (card.clientCount + (card.clientCount === 1 ? " client" : " clients")) : "Hotspot Inactive"
-                    color: palette.placeholderText
-                    font.pixelSize: 10
+                    text: "Hotspot"
+                    color: palette.windowText
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                }
+                Text {
+                    width: parent.width
+                    text: watcher && watcher.ssid ? watcher.ssid : (card.online ? "Connected" : "Not sharing")
+                    color: card.dim
+                    font.pixelSize: 9
                     elide: Text.ElideRight
                 }
             }
-        }
 
-        // 2. Speed Throughput Metric
-        Rectangle {
-            width: parent.width
-            height: 38
-            radius: 10
-            color: palette.window
-            border.color: palette.button
-            border.width: 1
+            Rectangle {
+                id: stateBadge
+                anchors.verticalCenter: parent.verticalCenter
+                width: stateText.implicitWidth + 14
+                height: 16
+                radius: 8
+                color: Qt.rgba(card.online ? 34 / 255 : 100 / 255, card.online ? 197 / 255 : 116 / 255, card.online ? 94 / 255 : 139 / 255, 0.16)
 
-            Column {
-                anchors.centerIn: parent
-                spacing: 1
-
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: card.active ? card.speedFormatted : "0 B/s"
-                    color: card.active ? palette.windowText : palette.placeholderText
-                    font.pixelSize: 11
-                    font.weight: Font.DemiBold
-                    font.features: { "tnum": 1 }
-                }
-
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "ap0 Throughput"
-                    color: palette.placeholderText
-                    font.pixelSize: 9
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 4
+                    Rectangle {
+                        width: 5
+                        height: 5
+                        radius: 2.5
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: card.accent
+                    }
+                    Text {
+                        id: stateText
+                        text: card.online ? "ON" : "OFF"
+                        color: card.accent
+                        font.pixelSize: 8
+                        font.weight: Font.DemiBold
+                    }
                 }
             }
         }
 
-        // 3. Security & Threat Status
+        // Uplink
         Row {
             width: parent.width
-            spacing: 6
-
+            spacing: 5
             Kirigami.Icon {
+                width: 11
+                height: 11
                 anchors.verticalCenter: parent.verticalCenter
-                width: 13
-                height: 13
-                source: card.threatCount > 0 ? "dialog-warning-symbolic" : "security-high-symbolic"
-                color: card.threatCount > 0 ? "#f43f5e" : (card.privacyActive ? "#10b981" : palette.placeholderText)
+                source: "network-wired"
+                color: card.dim
                 isMask: true
             }
-
             Text {
-                width: parent.width - 19
-                text: card.threatCount > 0 ? "Threat Flagged" : (card.privacyActive ? "Shield & VPN Active" : "Direct Routing")
-                color: card.threatCount > 0 ? "#f43f5e" : (card.privacyActive ? "#10b981" : palette.placeholderText)
-                font.pixelSize: 10
-                font.weight: Font.Medium
+                width: parent.width - 16
+                text: watcher && watcher.uplink ? watcher.uplink : "No uplink"
+                color: card.dim
+                font.pixelSize: 9
                 elide: Text.ElideRight
             }
         }
 
-        // 4. Action Buttons (Privacy Mode & Inspect Dashboard)
+        // Live throughput
         Row {
             width: parent.width
             spacing: 6
 
-            // Privacy Mode Button
             Rectangle {
-                width: (parent.width - 6) / 2
-                height: 26
-                radius: 6
-                color: card.privacyActive ? "#064e3b" : palette.button
-                border.color: card.privacyActive ? "#059669" : "transparent"
-                border.width: 1
+                width: (parent.width - parent.spacing) / 2
+                height: 38
+                radius: 8
+                color: card.faintFill
 
-                Text {
+                Column {
                     anchors.centerIn: parent
-                    text: card.privacyActive ? "Shield: ON" : "Shield: OFF"
-                    color: card.privacyActive ? "#6ee7b7" : palette.windowText
-                    font.pixelSize: 10
-                    font.weight: Font.DemiBold
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (card.watcher) card.watcher.togglePrivacy();
-                        card.privacyToggled();
+                    spacing: 0
+                    Text {
+                        text: "DOWN"
+                        color: card.dim
+                        font.pixelSize: 7
+                        font.weight: Font.DemiBold
+                    }
+                    Text {
+                        text: watcher ? watcher.rxText : "–"
+                        color: "#38bdf8"
+                        font.pixelSize: 12
+                        font.weight: Font.DemiBold
                     }
                 }
             }
 
-            // Inspect Dashboard Button
             Rectangle {
-                width: (parent.width - 6) / 2
-                height: 26
-                radius: 6
-                color: palette.button
+                width: (parent.width - parent.spacing) / 2
+                height: 38
+                radius: 8
+                color: card.faintFill
 
-                Text {
+                Column {
                     anchors.centerIn: parent
-                    text: "Inspector"
-                    color: palette.windowText
-                    font.pixelSize: 10
-                    font.weight: Font.Medium
+                    spacing: 0
+                    Text {
+                        text: "UP"
+                        color: card.dim
+                        font.pixelSize: 7
+                        font.weight: Font.DemiBold
+                    }
+                    Text {
+                        text: watcher ? watcher.txText : "–"
+                        color: "#f472b6"
+                        font.pixelSize: 12
+                        font.weight: Font.DemiBold
+                    }
+                }
+            }
+        }
+
+        // Clients / leases / hub
+        Row {
+            width: parent.width
+            spacing: 5
+            Text {
+                text: (watcher ? watcher.clientCount : 0) + " clients"
+                color: palette.windowText
+                font.pixelSize: 9
+            }
+            Text {
+                text: "·"
+                color: card.dim
+                font.pixelSize: 9
+            }
+            Text {
+                text: (watcher ? watcher.leaseCount : 0) + " leases"
+                color: card.dim
+                font.pixelSize: 9
+            }
+            Item { width: Math.max(0, parent.width - 90); height: 1 }
+            Text {
+                text: card.hubUp ? "hub" : "hub off"
+                color: card.hubUp ? "#22c55e" : card.dim
+                font.pixelSize: 8
+            }
+        }
+
+        // Privacy / DNS / tracker status
+        Row {
+            width: parent.width
+            spacing: 4
+
+            Rectangle {
+                width: privacyChipText.implicitWidth + 18
+                height: 16
+                radius: 8
+                color: watcher && watcher.privacyActive ? Qt.rgba(34 / 255, 197 / 255, 94 / 255, 0.16) : card.faintFill
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 3
+                    Rectangle {
+                        width: 5
+                        height: 5
+                        radius: 2.5
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: watcher && watcher.privacyActive ? "#22c55e" : card.dim
+                    }
+                    Text {
+                        id: privacyChipText
+                        text: "VPN"
+                        color: watcher && watcher.privacyActive ? "#22c55e" : card.dim
+                        font.pixelSize: 8
+                    }
+                }
+            }
+
+            Rectangle {
+                width: dohChipText.implicitWidth + 18
+                height: 16
+                radius: 8
+                color: watcher && watcher.dohActive ? Qt.rgba(56 / 255, 189 / 255, 248 / 255, 0.16) : card.faintFill
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 3
+                    Rectangle {
+                        width: 5
+                        height: 5
+                        radius: 2.5
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: watcher && watcher.dohActive ? "#38bdf8" : card.dim
+                    }
+                    Text {
+                        id: dohChipText
+                        text: "DoH"
+                        color: watcher && watcher.dohActive ? "#38bdf8" : card.dim
+                        font.pixelSize: 8
+                    }
+                }
+            }
+
+            Rectangle {
+                width: trackerChipText.implicitWidth + 18
+                height: 16
+                radius: 8
+                color: watcher && watcher.trackerBlocking ? Qt.rgba(167 / 255, 139 / 255, 250 / 255, 0.16) : card.faintFill
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 3
+                    Rectangle {
+                        width: 5
+                        height: 5
+                        radius: 2.5
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: watcher && watcher.trackerBlocking ? "#a78bfa" : card.dim
+                    }
+                    Text {
+                        id: trackerChipText
+                        text: watcher && watcher.blockedDomains > 0 ? "Trackers " + watcher.blockedDomains : "Trackers"
+                        color: watcher && watcher.trackerBlocking ? "#a78bfa" : card.dim
+                        font.pixelSize: 8
+                    }
+                }
+            }
+        }
+
+        // Privacy switch + dashboard link
+        Row {
+            width: parent.width
+            spacing: 6
+
+            Text {
+                id: privacyLabel
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Privacy"
+                color: card.dim
+                font.pixelSize: 9
+            }
+
+            Rectangle {
+                id: privacySwitch
+                width: 28
+                height: 16
+                radius: 8
+                anchors.verticalCenter: parent.verticalCenter
+                opacity: watcher && watcher.busy ? 0.5 : 1
+                color: watcher && watcher.privacyActive ? "#22c55e" : Qt.rgba(palette.windowText.r, palette.windowText.g, palette.windowText.b, 0.18)
+
+                Rectangle {
+                    width: 12
+                    height: 12
+                    radius: 6
+                    y: 2
+                    x: watcher && watcher.privacyActive ? parent.width - width - 2 : 2
+                    color: "#ffffff"
+                    Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                 }
 
                 MouseArea {
                     anchors.fill: parent
+                    enabled: watcher && !watcher.busy
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (card.watcher) card.watcher.openDashboard();
-                        card.openDashboard();
-                    }
+                    onClicked: watcher.togglePrivacy()
+                }
+            }
+
+            Item { width: Math.max(0, parent.width - privacyLabel.width - privacySwitch.width - dashboardLinkItem.width - 3 * parent.spacing); height: 1 }
+
+            Item {
+                id: dashboardLinkItem
+                width: dashboardLink.implicitWidth
+                height: dashboardLink.implicitHeight
+                anchors.verticalCenter: parent.verticalCenter
+
+                Text {
+                    id: dashboardLink
+                    text: "Dashboard ›"
+                    color: linkMouse.containsMouse ? palette.windowText : card.dim
+                    font.pixelSize: 9
+                    font.weight: Font.DemiBold
+                }
+
+                MouseArea {
+                    id: linkMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: card.openDashboard()
                 }
             }
         }

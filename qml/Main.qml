@@ -35,6 +35,22 @@ Window {
     function toggleIsland() {
         if (island) island.toggleFromKeyboard()
     }
+    function openDevDashboard() {
+        if (island) {
+            island.hiddenByUser = false
+            island.openTabFromKeyboard("devdashboard")
+        }
+    }
+    function openSshSessions() {
+        if (island) {
+            island.hiddenByUser = false
+            island.openTabFromKeyboard("sshsessions")
+        }
+    }
+    Connections {
+        target: SshdWatcher
+        function onOpenSshSessionsRequested() { root.openSshSessions() }
+    }
     function openIsland() {
         if (island) {
             island.hiddenByUser = false
@@ -176,6 +192,11 @@ Window {
         onSecurityAlertReceived: (title, details) => {
             root.showSecurityAlert("ids", title, details, "critical", "")
         }
+    }
+
+    DevDashboard {
+        id: devDashboard
+        enabled: true
     }
 
     JobWatcher {
@@ -430,6 +451,8 @@ Window {
         weather: weatherSource
         calendar: calendarSource
         hotspot: hotspotWatcher
+        devDashboard: devDashboard
+        sshWatcher: SshdWatcher
         sound: soundSource
         micApps: prefs.show.privacy ? soundSource.recorders : []
         jobs: jobsModel.summary
@@ -526,8 +549,12 @@ Window {
         }
         onInputRectChanged: root.updateInputRegion()
         coveredByFullScreen: fullScreen.active
-        onWantsFrontChanged: InputRegion.setLayer(root, wantsFront)
     }
+
+    // Keep the island on LayerOverlay on the normal desktop so plasmashell panels
+    // can never cover it; only drop to LayerTop when tucked behind a full-screen app.
+    readonly property bool keepOnOverlay: !fullScreen.active || island.wantsFront
+    onKeepOnOverlayChanged: InputRegion.setLayer(root, keepOnOverlay)
 
     // The tour waits until startup's burst of alerts is over.
     Timer {

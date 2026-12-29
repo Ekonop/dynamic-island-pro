@@ -45,18 +45,22 @@ onActivated(workspace.activeWindow);
 // panel add-on reloads) would cover it until it's activated. Whenever a panel or the island
 // restacks, a panel above the island in the same layer puts the island back on top. Raising the
 // island restacks it again, but then nothing is above it, so this settles at once.
+function isIsland(w) {
+    return !!w && (w.resourceClass === "dynamic-island" || w.resourceClass === "dynamic-island-pro");
+}
+
 function keepIslandOnTop() {
     const order = workspace.stackingOrder;
     let at = -1;
     for (let i = 0; i < order.length; ++i) {
-        if (order[i].resourceClass === "dynamic-island")
+        if (isIsland(order[i]))
             at = i;
     }
     if (at < 0)
         return;
     const island = order[at];
     for (let i = at + 1; i < order.length; ++i) {
-        if (order[i].dock && order[i].resourceClass !== "dynamic-island" && order[i].layer === island.layer) {
+        if (order[i].dock && !isIsland(order[i]) && order[i].layer === island.layer) {
             workspace.raiseWindow(island);
             return;
         }
@@ -64,7 +68,7 @@ function keepIslandOnTop() {
 }
 
 function watchStacking(w) {
-    if (!w || !(w.dock || w.resourceClass === "dynamic-island"))
+    if (!w || !(w.dock || isIsland(w)))
         return;
     w.stackingOrderChanged.connect(keepIslandOnTop);
     w.hiddenChanged.connect(keepIslandOnTop);

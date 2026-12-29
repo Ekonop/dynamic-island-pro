@@ -49,6 +49,8 @@ Item {
     property var weather: null
     property var calendar: null
     property var hotspot: null
+    property var devDashboard: null
+    property var sshWatcher: null
     property var sound: null
     property var clipboard: null
     property var notes: null
@@ -1343,6 +1345,8 @@ Item {
             weather: island.weather
             calendar: island.calendar
             hotspot: island.hotspot
+            devDashboard: island.devDashboard
+            sshWatcher: island.sshWatcher
             showQuickButtons: island.systemControls
             quickHidden: island.quickHidden
             moreHidden: island.moreHidden

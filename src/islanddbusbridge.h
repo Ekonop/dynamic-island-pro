@@ -4,6 +4,9 @@
 #include <QMetaObject>
 #include <QMetaProperty>
 #include <QObject>
+#include <QString>
+
+#include "sshdwatcher.h"
 
 class IslandDBusBridge : public QObject
 {
@@ -48,6 +51,17 @@ public Q_SLOTS:
     }
     void showSettings() {
         if (m_root) QMetaObject::invokeMethod(m_root, "showSettings");
+    }
+    void openDevDashboard() {
+        if (m_root) QMetaObject::invokeMethod(m_root, "openDevDashboard");
+    }
+    void openSshSessions() {
+        if (m_root) QMetaObject::invokeMethod(m_root, "openSshSessions");
+    }
+    // Live SSH sessions as JSON, for scripts and other agents.
+    QString sshStatus() {
+        auto *watcher = SshdWatcher::instance();
+        return watcher ? watcher->statusJson() : QStringLiteral("{}");
     }
     void postSecurityAlert(const QString &threatType, const QString &title, const QString &details, const QString &severity, const QString &mac) {
         if (m_root) {
