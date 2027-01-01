@@ -1,5 +1,7 @@
 # Dynamic Island Pro for KDE Plasma 6 (Wayland)
 
+![Platform](https://img.shields.io/badge/KDE-Plasma%206%20(Wayland)-0284c7?style=flat-square) ![Language](https://img.shields.io/badge/QML-Kirigami-0f766e?style=flat-square) ![Ecosystem](https://img.shields.io/badge/AppleBridge-Continuity-1f2937?style=flat-square)
+
 A modern, fluid Dynamic Island and Continuity hub at the top of the screen for KDE Plasma 6 on Wayland. It shows what's playing, takes over volume and notification popups, and expands into a feature-packed panel with an iPhone Continuity suite, hardware monitor, audio master, tools, and widgets.
 
 ---
