@@ -2,6 +2,17 @@
 
 ![Platform](https://img.shields.io/badge/KDE-Plasma%206%20(Wayland)-0284c7?style=flat-square) ![Language](https://img.shields.io/badge/QML-Kirigami-0f766e?style=flat-square) ![Ecosystem](https://img.shields.io/badge/AppleBridge-Continuity-1f2937?style=flat-square)
 
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/architecture-light.svg" />
+    <img src="docs/assets/architecture-dark.svg" width="900" alt="Dynamic Island Pro for KDE Plasma 6 (Wayland) unifies music, alerts, hardware HUD, audio mixer, and iOS Continuity over session D-Bus." />
+  </picture>
+  <br />
+  <sub>Generated from <a href="diagrams/architecture.motion"><code>diagrams/architecture.motion</code></a> using <a href="https://github.com/Ekonop/readme-motion">readme-motion</a>.</sub>
+</p>
+
 A modern, fluid Dynamic Island and Continuity hub at the top of the screen for KDE Plasma 6 on Wayland. It shows what's playing, takes over volume and notification popups, and expands into a feature-packed panel with an iPhone Continuity suite, hardware monitor, audio master, tools, and widgets.
 
 ---

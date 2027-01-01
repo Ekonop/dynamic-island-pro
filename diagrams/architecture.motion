@@ -1,0 +1,22 @@
+diagram flow
+name architecture
+title Dynamic Island Pro Hub
+desc Dynamic Island Pro for KDE Plasma 6 (Wayland) unifies music, alerts, hardware HUD, audio mixer, and iOS Continuity over session D-Bus.
+band KDE Plasma 6 · Wayland · QML
+accent #0ea5e9
+speed 1.0
+
+node island "Dynamic Island" col=0 icon=monitor tag="Plasma 6 / QML"
+  item "Music, volume & alerts"
+  item "Hardware HUD & mixer"
+
+node bridge "AppleBridge D-Bus" col=1 icon=radio tag="session bus"
+  item "Device telemetry & battery"
+  item "Clipboard & Find My"
+
+node ios "iPhone Continuity" col=2 icon=phone tag="AirPlay 2 / Wi-Fi"
+  item "Hi-Fi audio (port 5000)"
+  item "Mirroring (port 7000)"
+
+link island bridge "live controls" sub="D-Bus signals" style=bi tone=signal
+link bridge ios "PipeWire + stream" sub="shairport / uxplay" style=bi tone=media
